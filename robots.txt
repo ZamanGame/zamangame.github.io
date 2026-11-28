@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zamangame.github.io/sitemap.xml
