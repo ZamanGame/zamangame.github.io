@@ -80,7 +80,17 @@
     else if (x.dl.indexOf('romspedia.com') > -1) dlName = 'Romspedia';
     var dl = '<div class="m-actions"><a class="btn btn-p m-dl" href="' + x.dl + '" target="_blank" rel="noopener noreferrer">افتح قسم التحميل</a>'
       + '<small>قسم التحميل على ' + dlName + ' — رابط خارجي، فتحه وتحميله على مسؤوليتك، والموقع مش بيستضيف أي ملفات ألعاب.</small></div>';
-    mbody.innerHTML = '<div class="m-head"><div class="m-visual"><div class="con-art"><img class="con-shot" src="assets/consoles/' + x.id + '.webp" alt=""></div><div class="con-logo"><img src="assets/devices/' + x.id + '.webp" alt=""></div></div><div class="wm3" style="color:' + x.c + '" dir="ltr">' + x.en + '</div><div><div style="font-weight:900;font-size:19px">' + x.ar + '</div><span class="st" style="margin-top:6px"><span class="dot" style="background:' + STL[x.st][0] + '"></span>' + STL[x.st][1] + '</span>' + (x.exp ? ' <span class="exp-tag in">تجريبي</span>' : '') + '</div></div>'
+    if (['ps1', 'ps2', 'psp'].indexOf(x.id) >= 0) {
+      var sectionLabel = { ps1: 'PS1', ps2: 'PS2', psp: 'PSP' }[x.id];
+      dl = '<div class="m-actions"><a class="btn btn-p m-dl" href="' + x.dl + '" target="_blank" rel="noopener noreferrer">افتح قسم ' + sectionLabel + ' على CHD Station</a>'
+        + '<form action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer" style="margin-top:18px;width:100%">'
+        + '<label for="ps2GameName" style="display:block;margin-bottom:8px;font-weight:700">دور باسم اللعبة</label>'
+        + '<input type="hidden" name="q" value="site:' + x.dl.replace('https://', '') + '/">'
+        + '<div style="display:flex;gap:10px;flex-wrap:wrap"><input id="ps2GameName" name="as_q" type="search" required maxlength="120" placeholder="اكتب اسم اللعبة" style="flex:1;min-width:160px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit">'
+        + '<button class="btn btn-g" type="submit">ابحث بجوجل</button></div></form>'
+        + '<small>البحث بيفتح جوجل في صفحة جديدة، ومحدد على قسم ' + sectionLabel + ' في CHD Station. المصدر خارجي، والموقع هنا مش بيستضيف ملفات ألعاب. استخدم بس الملفات اللي عندك حق قانوني في استخدامها.</small></div>';
+    }
+    mbody.innerHTML = '<div class="m-head"' + (['ps1', 'ps2', 'psp'].indexOf(x.id) >= 0 ? ' style="flex-wrap:wrap"' : '') + '><div class="m-visual"><div class="con-art"><img class="con-shot" src="assets/consoles/' + x.id + '.webp" alt=""></div><div class="con-logo"><img src="assets/devices/' + x.id + '.webp" alt=""></div></div><div class="wm3" style="color:' + x.c + '" dir="ltr">' + x.en + '</div><div><div style="font-weight:900;font-size:19px">' + x.ar + '</div><span class="st" style="margin-top:6px"><span class="dot" style="background:' + STL[x.st][0] + '"></span>' + STL[x.st][1] + '</span>' + (x.exp ? ' <span class="exp-tag in">تجريبي</span>' : '') + '</div></div>'
       + '<div class="m-body">' + cov + '<div class="m-rows">'
       + '<div class="m-row"><b>المحاكي</b><span class="v" dir="ltr" style="text-align:end">' + x.emu + '</span></div>'
       + '<div class="m-row"><b>التثبيت</b><span class="v">بضغطة واحدة من جوّه البرنامج، من الموقع الرسمي للمحاكي وبمراجعة بصمة الملف</span></div>'
@@ -100,8 +110,47 @@
   document.getElementById('conModalX').addEventListener('click', closeCon);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeCon(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCon(); });
-  // Deep links such as ?modal=4 are intentionally ignored: every card opens
-  // from a real user click and shows its own external download section.
+  // Library links may identify a system and a game, never an arbitrary URL.
+  if (/\/library\.html$/.test(location.pathname)) {
+    var params = new URLSearchParams(location.search);
+    var gameName = (params.get('game') || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 160);
+    var systemId = (params.get('system') || '').trim().toLowerCase();
+    var aliases = { psx: 'ps1', nds: 'ds' };
+    systemId = aliases[systemId] || systemId;
+    var extraSystems = {
+      gb: { name: 'Game Boy', url: 'https://romsfun.com/roms/game-boy/' },
+      gbc: { name: 'Game Boy Color', url: 'https://romsfun.com/roms/game-boy-color/' },
+      mastersystem: { name: 'Sega Master System', url: 'https://romsfun.com/roms/sega-master-system/' }
+    };
+    var match = CONSOLES.findIndex(function (item) { return item.id === systemId; });
+    if (match >= 0) openCon(match);
+    else if (extraSystems[systemId]) {
+      var extra = extraSystems[systemId];
+      mbody.replaceChildren();
+      var heading = document.createElement('h2'); heading.textContent = extra.name;
+      var sourceLink = document.createElement('a'); sourceLink.className = 'btn btn-p';
+      sourceLink.href = extra.url; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer';
+      sourceLink.textContent = 'افتح قسم الجهاز على ROMSFUN';
+      var notice = document.createElement('p'); notice.textContent = 'رابط خارجي لقسم الجهاز، مش رابط تحميل مباشر للعبة. استخدم بس الملفات اللي عندك حق قانوني في استخدامها.';
+      mbody.append(heading, sourceLink, notice);
+      modal.classList.add('open'); document.body.style.overflow = 'hidden';
+    }
+    if (gameName) {
+      var gameBox = document.createElement('div'); gameBox.className = 'note';
+      gameBox.style.cssText = 'margin-bottom:20px;padding-top:30px';
+      var label = document.createElement('div'); label.textContent = 'اللعبة اللي بتدور عليها';
+      var title = document.createElement('strong'); title.textContent = gameName; title.dir = 'auto';
+      title.style.cssText = 'display:block;font-size:22px;overflow-wrap:anywhere;margin-top:6px';
+      gameBox.append(label, title);
+      if (modal.classList.contains('open')) { mbody.prepend(gameBox); var exampleCover = mbody.querySelector('.m-cover'); if (exampleCover) exampleCover.remove(); var detailsBody = mbody.querySelector('.m-body'); if (detailsBody) detailsBody.style.gridTemplateColumns = '1fr'; }
+      else {
+        var hint = document.createElement('p'); hint.textContent = 'اختار الجهاز من تحت عشان تفتح قسمه.';
+        gameBox.append(hint); grid.parentNode.insertBefore(gameBox, grid);
+      }
+      var searchInput = document.getElementById('ps2GameName'); if (searchInput) searchInput.value = gameName;
+    }
+  }
+
   }
 
   /* ---- reveal on scroll ---- */
