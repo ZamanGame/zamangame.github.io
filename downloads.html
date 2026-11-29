@@ -17,7 +17,15 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/logo.webp" type="image/webp">
 <link rel="stylesheet" href="assets/site.css">
-</head>
+<style>
+.platform-copy .compact-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;font-size:12px;line-height:1.6}
+.compact-meta .meta-piece{display:inline;white-space:nowrap}
+.compact-meta .meta-label{font-size:10px;color:#9facbf;font-weight:400}
+.platform-primary .compact-meta .meta-label{color:#d2dbe5}
+.compact-meta bdi{font-weight:650}
+.compact-meta .meta-sep{color:#75849b;font-weight:400}
+@media(max-width:600px){.platform-copy .compact-meta{font-size:11px;column-gap:5px}.compact-meta .meta-label{font-size:9px}}
+</style></head>
 <body>
 <header class="hdr">
   <div class="wrap">
@@ -56,14 +64,14 @@
       <div class="dl">
         <h3>ويندوز</h3>
         <p>ملف واحد مضغوط: فك الضغط في أي مكان (حتى فلاشة) وشغّل على طول، من غير تثبيت. الكورات الرسمية بتتنزّل لوحدها من جوّه البرنامج أول ما تحتاجها — حط ألعابك ودوس العب.</p>
-        <div class="platform-downloads"><a class="platform-download platform-primary js-dl" href="https://github.com/ZamanGame/zamangames-releases/releases/download/v1.0.26/ZamanGames-Windows-v1.0.26.zip" target="_blank" rel="noopener"><span class="platform-icon platform-windows"><img src="assets/icons/windows.svg" alt="" width="26" height="26"></span><span class="platform-copy"><strong>ويندوز</strong><span><bdi>1.0.26</bdi> · <span class="js-size">176 ميجا</span></span></span><svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="platform-downloads"><a class="platform-download platform-primary js-dl" href="https://github.com/ZamanGame/zamangames-releases/releases/download/v1.0.26/ZamanGames-Windows-v1.0.26.zip" target="_blank" rel="noopener"><span class="platform-icon platform-windows"><img src="assets/icons/windows.svg" alt="" width="26" height="26"></span><span class="platform-copy"><strong>ويندوز</strong><span class="compact-meta"><span class="meta-piece"><span class="meta-label">الإصدار</span> <bdi>1.0.26</bdi></span><span class="meta-piece"><span class="meta-sep">|</span> <span class="meta-label">الحجم</span> <span class="js-size">176 ميجا</span></span></span></span><svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <p style="margin-top:12px;font-size:13px;color:var(--dim)">مجاني تمامًا، ويندوز 10/11. في كل الأحوال مفيش ألعاب أو ملفات نظام محمية بحقوق (BIOS أو فيرموير أو مفاتيح) جوه الملف — BIOS بتاع <bdi>PS2</bdi> وفيرموير <bdi>PS3</bdi> ومفاتيح سويتش لازم تجيبها من جهازك إنت.</p>
 
       </div>
       <div class="dl" id="android">
         <h3>أندرويد <small class="chip">Beta</small></h3>
         <p>لسه مش متجرب على أجهزة كتير.</p>
-        <div class="platform-downloads"><a class="platform-download  js-android-dl" href="https://github.com/ZamanGame/zaman-cores/releases/download/m46-16-0.46.16-alpha/zamangames-0.46.16-alpha.apk" target="_blank" rel="noopener"><span class="platform-icon platform-android"><img src="assets/icons/android.svg" alt="" width="26" height="26"></span><span class="platform-copy"><strong>أندرويد <small>Beta</small></strong><span><bdi class="js-android-ver">0.46.16-alpha · m46-16</bdi> · <span class="js-android-size">36 ميجا</span></span></span><svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="platform-downloads"><a class="platform-download  js-android-dl" href="https://github.com/ZamanGame/zaman-cores/releases/download/m46-16-0.46.16-alpha/zamangames-0.46.16-alpha.apk" target="_blank" rel="noopener"><span class="platform-icon platform-android"><img src="assets/icons/android.svg" alt="" width="26" height="26"></span><span class="platform-copy"><strong>أندرويد <small>Beta</small></strong><span class="compact-meta"><span class="meta-piece"><span class="meta-label">الإصدار</span> <bdi class="js-android-ver">0.46.16-alpha · m46-16</bdi></span><span class="meta-piece"><span class="meta-sep">|</span> <span class="meta-label">الحجم</span> <span class="js-android-size">36 ميجا</span></span></span></span><svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 
         <p style="font-size:13px;color:var(--dim)">ملف APK للتثبيت اليدوي.</p>
       </div>
