@@ -17,8 +17,32 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/logo.webp" type="image/webp">
 <link rel="stylesheet" href="assets/site.css">
+<style>
+.mobile-intro{display:none}
+@media(max-width:700px){
+.home-compact .hero{padding:30px 0 24px}.home-compact .hero .wrap{gap:24px}
+.home-compact h1{font-size:34px;line-height:1.4;margin:14px 0}
+.home-compact .hero .lead{display:none}.mobile-intro{display:block;color:var(--dim);font-size:15px;line-height:1.9;margin:0 0 18px}
+.home-compact .chip{font-size:11px;padding:5px 10px}
+.home-compact .platform-downloads{grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.home-compact .platform-primary{grid-column:1/-1}
+.home-compact .platform-download{padding:10px;min-height:62px;gap:8px}
+.home-compact .platform-copy strong{font-size:14px}.home-compact .platform-copy>span{font-size:10px}
+.home-compact .platform-download:not(.platform-primary) .platform-copy>span{display:none}
+.home-compact .platform-icon{width:32px;height:34px}.home-compact .download-arrow{width:17px;flex-shrink:0}
+.home-compact .platform-note{font-size:11px;line-height:1.8;margin:10px 0}.home-compact .platform-guide{font-size:13px}
+.home-compact .stats,.home-compact .soon,.home-compact .ticker,.home-compact .covers-sec,.home-compact #idea,.home-compact .sec:has(.banner),.home-compact .next{display:none}
+.home-compact .vid-note{display:none}.home-compact .win-bar{padding:8px 12px;font-size:10px}
+.home-compact #explore{padding:24px 0 32px}.home-compact .sec-no{display:none}
+.home-compact #explore h2{font-size:24px;margin-bottom:14px}.home-compact #explore .sec-sub{display:none}
+.home-compact .pgrid{grid-template-columns:1fr 1fr;gap:8px}.home-compact .pcard{padding:14px;min-height:0;display:flex;flex-direction:row;align-items:center;gap:9px}
+.home-compact .pcard .ic{width:30px;height:30px;margin:0}.home-compact .pcard b{font-size:13px;margin:0}.home-compact .pcard span{display:none}
+.home-compact footer{padding:24px 0}.home-compact .foot-grid{gap:18px}.home-compact .foot-links{gap:9px 14px}.home-compact .foot-links a{font-size:12px}
+.home-compact .foot-legal{display:none}
+}
+</style>
 </head>
-<body>
+<body class="home-compact">
 <header class="hdr">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="ألعاب زمان">
@@ -49,7 +73,7 @@
     <div>
       <span class="chip"><span class="dot" style="background:var(--ok)"></span> مجاني تمامًا · من سنا للبرمجيات</span>
       <h1>كل ألعابك القديمة،<br><span class="hl">في مكان واحد.<svg viewBox="0 0 220 12" preserveAspectRatio="none"><path d="M3 9 C 60 2, 160 2, 217 8" stroke="#f2b05a" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span></h1>
-      <p class="lead">زمان جيمز بيلمّ ألعاب أجهزتك القديمة — من أتاري لحد إكس بوكس 360 — في مكتبة واحدة شكلها يفتح النفس، وبيشغّلها لك بضغطة واحدة. من غير تعقيد، ومن غير ما تبقى مهندس.</p>
+      <p class="mobile-intro">مكتبة واحدة لألعابك القديمة، وتشغيل بضغطة. ضيف ألعابك وابدأ.</p><p class="lead">زمان جيمز بيلمّ ألعاب أجهزتك القديمة — من أتاري لحد إكس بوكس 360 — في مكتبة واحدة شكلها يفتح النفس، وبيشغّلها لك بضغطة واحدة. من غير تعقيد، ومن غير ما تبقى مهندس.</p>
 <div class="platform-downloads"><a class="platform-download platform-primary js-dl" href="https://github.com/ZamanGame/zamangames-releases/releases/download/v1.0.24/ZamanGames-Windows-v1.0.24.zip" target="_blank" rel="noopener"><span class="platform-icon platform-windows"><img src="assets/icons/windows.svg" alt="" width="26" height="26"></span><span class="platform-copy"><strong>ويندوز</strong><span><bdi>1.0.24</bdi> · <span class="js-size">177 ميجا</span></span></span><svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="platform-download  js-android-dl" href="https://github.com/ZamanGame/zaman-cores/releases/download/m45-4-0.45.4-alpha/zamangames-0.45.4-alpha.apk" target="_blank" rel="noopener"><span class="platform-icon platform-android"><img src="assets/icons/android.svg" alt="" width="26" height="26"></span><span class="platform-copy"><strong>أندرويد <small>Beta</small></strong><span><bdi class="js-android-ver">0.45.4-alpha · m45-4</bdi> · <span class="js-android-size">36 ميجا</span></span></span><svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="platform-download  " href="https://github.com/ZamanGame/zamangames-releases/releases/download/linux-1.0.22-linux.1/ZamanGames-Linux-1.0.22-linux.1.AppImage" target="_blank" rel="noopener"><span class="platform-icon platform-linux"><img src="assets/icons/linux.svg" alt="" width="26" height="26"></span><span class="platform-copy"><strong>لينكس <small>Beta</small></strong><span><bdi>1.0.22-linux.1</bdi> · AppImage · 200 ميجا</span></span><svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><p class="platform-note">أندرويد ولينكس Beta، لسه مش متجربين على أجهزة كتير. لينكس بيتحدث يدويا.</p><a class="platform-guide" href="guide.html">شوف دليل التشغيل ←</a>
       <div class="stats">
         <div class="stat"><b>15</b><span>جهاز مدعوم</span></div>
