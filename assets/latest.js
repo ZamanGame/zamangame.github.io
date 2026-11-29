@@ -70,12 +70,12 @@
       if (!Array.isArray(releases)) return;
       var candidates = releases.filter(function (rel) {
         return !rel.draft && /^m[0-9]+-/.test(rel.tag_name || '') && pick(rel.assets || [], /^zamangames-[^/]+\.apk$/i);
-      }).sort(function (a, b) { return parseInt(b.tag_name.slice(1), 10) - parseInt(a.tag_name.slice(1), 10); });
+      }).sort(function (a, b) { var av = pick(a.assets, /^zamangames-[^/]+\.apk$/i).name.match(/[0-9]+/g).map(Number); var bv = pick(b.assets, /^zamangames-[^/]+\.apk$/i).name.match(/[0-9]+/g).map(Number); for (var n = 0; n < Math.max(av.length, bv.length); n++) { var delta = (bv[n] || 0) - (av[n] || 0); if (delta) return delta; } return 0; });
       if (!candidates.length) return;
       var rel = candidates[0], app = pick(rel.assets, /^zamangames-[^/]+\.apk$/i);
       if (!/^https:\/\/github\.com\/ZamanGame\/zaman-cores\/releases\/download\//.test(app.browser_download_url || '')) return;
       setHrefs('a.js-android-dl', app.browser_download_url);
       setSize('.js-android-size', app.size);
-      setText('.js-android-ver', rel.tag_name.replace(/^m([0-9]+)-(.+)$/, '$2 · m$1'));
+      setText('.js-android-ver', app.name.replace(/^zamangames-/, '').replace(/\.apk$/i, '') + ' · ' + rel.tag_name.replace(/-[0-9]+\.[0-9]+\.[0-9]+.*$/, ''));
     }).catch(function () { /* Keep the verified static APK link. */ });
 })();
