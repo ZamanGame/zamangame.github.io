@@ -63,4 +63,19 @@
       }
     })
     .catch(function () { /* الروابط الثابتة في الصفحة تفضل شغالة */ });
+  // Android updates live on a separate release channel. Never pick core archives.
+  fetch('https://api.github.com/repos/ZamanGame/zaman-cores/releases', { headers: { 'Accept': 'application/vnd.github+json' } })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (releases) {
+      if (!Array.isArray(releases)) return;
+      var candidates = releases.filter(function (rel) {
+        return !rel.draft && /^m[0-9]+-/.test(rel.tag_name || '') && pick(rel.assets || [], /^zamangames-[^/]+\.apk$/i);
+      }).sort(function (a, b) { return parseInt(b.tag_name.slice(1), 10) - parseInt(a.tag_name.slice(1), 10); });
+      if (!candidates.length) return;
+      var rel = candidates[0], app = pick(rel.assets, /^zamangames-[^/]+\.apk$/i);
+      if (!/^https:\/\/github\.com\/ZamanGame\/zaman-cores\/releases\/download\//.test(app.browser_download_url || '')) return;
+      setHrefs('a.js-android-dl', app.browser_download_url);
+      setSize('.js-android-size', app.size);
+      setText('.js-android-ver', rel.tag_name.replace(/^m([0-9]+)-(.+)$/, '$2 · m$1'));
+    }).catch(function () { /* Keep the verified static APK link. */ });
 })();
