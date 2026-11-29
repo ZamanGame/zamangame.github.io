@@ -271,3 +271,24 @@ footer{border-top:1px solid var(--line);margin-top:90px;padding:44px 0 34px;colo
 .soon-box{border:1px solid var(--line2);border-radius:18px;padding:22px 26px;text-align:center;background:linear-gradient(180deg,rgba(77,163,255,.07),rgba(77,163,255,.02))}
 .soon-box b{display:block;font-size:20px;font-weight:900;color:var(--txt);margin:10px 0 6px}
 .soon-box p{color:var(--dim);max-width:640px;margin:0 auto;font-size:15px}
+
+/* Platform downloads */
+.platform-downloads{display:grid;gap:10px;margin:24px 0 0;max-width:560px;width:100%;text-align:right}
+.platform-download{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line2);border-radius:16px;background:#101a30;color:var(--text);text-decoration:none;transition:background .2s,border-color .2s;min-width:0}
+.platform-download:hover{background:#172641;border-color:#609de0}
+.platform-download.platform-primary{background:#2b7fd4;border-color:#4a9aeb;color:#fff;box-shadow:0 8px 26px #1677cf26}
+.platform-download.platform-primary:hover{background:#358de3}
+.platform-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#ffffff0c;flex-shrink:0}
+.platform-icon img{filter:brightness(0) invert(1);object-fit:contain}
+.platform-android img{filter:invert(86%) sepia(48%) saturate(677%) hue-rotate(63deg) brightness(96%)}
+.platform-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.platform-copy strong{font-size:17px;line-height:1.4}
+.platform-copy>span{font-size:12px;color:#b0bdd4;line-height:1.6}
+.platform-primary .platform-copy>span{color:#e8f3ff}
+.platform-copy small{font:600 10px system-ui;border:1px solid #63738f;border-radius:5px;padding:2px 6px;margin-inline-start:6px;vertical-align:middle;color:#b8c8e0}
+.download-arrow{width:22px;height:22px;flex-shrink:0}
+.platform-note{font-size:12px!important;color:var(--dim);line-height:1.9!important;margin:12px 0!important;max-width:560px}
+.platform-guide{display:inline-flex;align-items:center;gap:8px;font-size:13px;margin-top:10px}
+.banner .platform-downloads{margin-inline:auto}.banner .platform-note{margin-inline:auto!important}
+.dl .platform-downloads{margin-top:18px}.dl h3 .chip{font:600 10px system-ui;padding:3px 8px;vertical-align:middle}
+@media(max-width:600px){.platform-download{padding:14px;gap:12px}.platform-copy strong{font-size:16px}.platform-copy>span{font-size:11px}.platform-icon{width:40px;height:40px}.platform-downloads{margin-top:20px}}
