@@ -45,8 +45,7 @@
     return null;
   }
 
-  fetch(API, { headers: { 'Accept': 'application/vnd.github+json' } })
-    .then(function (res) { return res.ok ? res.json() : null; })
+  getJson(API)
     .then(function (rel) {
       if (!rel || !rel.tag_name || !rel.assets) return;
       var version = String(rel.tag_name).replace(/^v/, '');
@@ -64,8 +63,7 @@
     })
     .catch(function () { /* الروابط الثابتة في الصفحة تفضل شغالة */ });
   // Android updates live on a separate release channel. Never pick core archives.
-  fetch('https://api.github.com/repos/ZamanGame/zaman-cores/releases', { headers: { 'Accept': 'application/vnd.github+json' } })
-    .then(function (res) { return res.ok ? res.json() : null; })
+  getJson('https://api.github.com/repos/ZamanGame/zaman-cores/releases?per_page=100')
     .then(function (releases) {
       if (!Array.isArray(releases)) return;
       var candidates = releases.filter(function (rel) {
@@ -78,4 +76,42 @@
       setSize('.js-android-size', app.size);
       setText('.js-android-ver', app.name.replace(/^zamangames-/, '').replace(/\.apk$/i, '') + ' · ' + rel.tag_name.replace(/-[0-9]+\.[0-9]+\.[0-9]+.*$/, ''));
     }).catch(function () { /* Keep the verified static APK link. */ });
+
+  // Linux (AppImage + tar.gz) and the converter: same idea, with the static links as the safe fallback.
+  function getJson(url) {
+    var key = 'zg:' + url, now = Date.now();
+    try {
+      var c = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (c && now - c.t < 600000) return Promise.resolve(c.d);
+    } catch (e) {}
+    return fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (d) { try { if (d) sessionStorage.setItem(key, JSON.stringify({ t: now, d: d })); } catch (e) {} return d; });
+  }
+  function setHrefsAttr(selector, url) { setHrefs(selector, url); }
+  var HOST = /^https:\/\/github\.com\/ZamanGame\/[A-Za-z0-9._-]+\/releases\/(download|tag)\//;
+  getJson('https://api.github.com/repos/ZamanGame/zamangames-releases/releases?per_page=100').then(function (releases) {
+    if (!Array.isArray(releases)) return;
+    var rel = null;
+    for (var i = 0; i < releases.length; i++) {
+      var r = releases[i];
+      if (!r.draft && /^linux-/.test(r.tag_name || '') && pick(r.assets || [], /\.AppImage$/i)) { rel = r; break; }
+    }
+    if (!rel) return;
+    var img = pick(rel.assets, /\.AppImage$/i), tar = pick(rel.assets, /\.tar\.gz$/i);
+    if (!HOST.test(img.browser_download_url || '')) return;
+    setHrefs('a.js-linux-dl', img.browser_download_url);
+    if (tar && HOST.test(tar.browser_download_url || '')) setHrefs('a.js-linux-tar', tar.browser_download_url);
+    setHrefs('a.js-linux-page', rel.html_url);
+    setText('.js-linux-ver', String(rel.tag_name).replace(/^linux-/, ''));
+  }).catch(function () {});
+  getJson('https://api.github.com/repos/ZamanGame/zamangames-converter-releases/releases/latest').then(function (rel) {
+    if (!rel || !rel.tag_name) return;
+    var z = pick(rel.assets || [], /^ZamanGamesConverter-portable-[^/]*\.zip$/i);
+    if (!z || !HOST.test(z.browser_download_url || '')) return;
+    setHrefs('a.js-conv-dl', z.browser_download_url);
+    setHrefs('a.js-conv-page', rel.html_url);
+    setText('.js-conv-ver', String(rel.tag_name).replace(/^v/, ''));
+    setSize('.js-conv-size', z.size);
+  }).catch(function () {});
 })();
