@@ -56,13 +56,13 @@
   function find(releases, tagRe, assetRe) {
     for (var i = 0; i < releases.length; i++) {
       var r = releases[i];
-      if (!r.draft && tagRe.test(r.tag_name || '') && pick(r.assets || [], assetRe)) return r;
+      if (!r.draft && tagRe.test(r.tag_name || '') && !/test|nightly|debug|rc/i.test(r.tag_name || '') && pick(r.assets || [], assetRe)) return r;
     }
     return null;
   }
   function vkey(tag) { return (String(tag).match(/[0-9]+/g) || []).map(Number); }
   function newest(releases, tagRe, assetRe) {
-    var c = releases.filter(function (r) { return !r.draft && tagRe.test(r.tag_name || '') && pick(r.assets || [], assetRe); });
+    var c = releases.filter(function (r) { return !r.draft && tagRe.test(r.tag_name || '') && !/test|nightly|debug|rc/i.test(r.tag_name || '') && pick(r.assets || [], assetRe); });
     c.sort(function (a, b) { var x = vkey(a.tag_name), y = vkey(b.tag_name); for (var n = 0; n < Math.max(x.length, y.length); n++) { var d = (y[n] || 0) - (x[n] || 0); if (d) return d; } return 0; });
     return c[0] || null;
   }
@@ -117,15 +117,34 @@
     }
   }
   var busy=false;
+  function status(text){
+    var el=document.getElementById('release-data-status');
+    if(!el){el=document.createElement('p');el.id='release-data-status';el.style.cssText='font-size:12px;color:#aab8ce;margin:12px 0';el.setAttribute('role','status');var host=document.querySelector('#downloads .wrap')||document.querySelector('main')||document.body;host.appendChild(el);}
+    el.textContent=text;
+  }
+  function liveReleases(page,all){
+    return getJson(ALL+'&page='+page+'&fresh='+Date.now()).then(function(rows){
+      if(!Array.isArray(rows))throw new Error('invalid releases');
+      all=all.concat(rows);
+      if(rows.length===100 && page<50)return liveReleases(page+1,all);
+      if(rows.length===100)throw new Error('pagination limit');
+      return all;
+    });
+  }
   function refresh(){
-    if(busy) return; busy=true;
-    getJson(ALL + '&fresh=' + Date.now()).catch(function(){
-      return fetch('assets/releases.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('snapshot unavailable');return r.json();});
-    }).then(function(releases){applyReleases(releases);}).catch(function(){ /* Keep last verified links. */ }).finally(function(){busy=false;});
+    if(busy)return;busy=true;
+    liveReleases(1,[]).then(function(releases){applyReleases(releases);status('تم التحقق من الإصدارات الآن');}).catch(function(){
+      return fetch('assets/releases.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('snapshot unavailable');return r.json();}).then(function(data){
+        if(!data.generated_at||!Array.isArray(data.releases))throw new Error('undated snapshot');
+        applyReleases(data.releases);
+        var date=new Date(data.generated_at);if(!isFinite(date.getTime()))throw new Error('invalid date');
+        var formatted=date.toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo'});
+        status((Date.now()-date.getTime()>900000?'تعذر التحقق من الأحدث. بيانات محفوظة بتاريخ: ':'بيانات محفوظة بتاريخ: ')+formatted);
+      });
+    }).catch(function(){status('تعذر التحقق من أحدث الإصدارات. الروابط المعروضة من آخر نشر للموقع.');}).finally(function(){busy=false;});
   }
   refresh();
   window.addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
   setInterval(function(){if(!document.hidden)refresh();},60000);
-
 })();
