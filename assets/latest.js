@@ -119,7 +119,7 @@
   var busy=false;
   function status(text){
     var el=document.getElementById('release-data-status');
-    if(!el){el=document.createElement('p');el.id='release-data-status';el.style.cssText='font-size:12px;color:#aab8ce;margin:12px 0';el.setAttribute('role','status');var host=document.querySelector('#downloads .wrap')||document.querySelector('main')||document.body;host.appendChild(el);}
+    if(!el){el=document.createElement('p');el.id='release-data-status';el.style.cssText='font-size:12px;color:#aab8ce;margin:12px 0';el.setAttribute('role','status');var host=document.querySelector('#downloads .wrap')||document.querySelector('main')||document.body;host.insertBefore(el,host.firstChild);}
     el.textContent=text;
   }
   function liveReleases(page,all){
@@ -133,7 +133,7 @@
   }
   function refresh(){
     if(busy)return;busy=true;
-    liveReleases(1,[]).then(function(releases){applyReleases(releases);status('تم التحقق من الإصدارات الآن');}).catch(function(){
+    liveReleases(1,[]).then(function(releases){applyReleases(releases);status('آخر تحقق: '+new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo'}));}).catch(function(){
       return fetch('assets/releases.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('snapshot unavailable');return r.json();}).then(function(data){
         if(!data.generated_at||!Array.isArray(data.releases))throw new Error('undated snapshot');
         applyReleases(data.releases);
