@@ -45,14 +45,8 @@
   }
 
   function getJson(url) {
-    var key = 'zg:' + url, now = Date.now();
-    try {
-      var c = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (c && now - c.t < 600000) return Promise.resolve(c.d);
-    } catch (e) {}
-    return fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (d) { try { if (d) sessionStorage.setItem(key, JSON.stringify({ t: now, d: d })); } catch (e) {} return d; });
+    return fetch(url, {cache:'no-store', headers:{'Accept':'application/vnd.github+json'}})
+      .then(function(r){if(!r.ok) throw new Error('release source unavailable'); return r.json();});
   }
   function setHrefsAttr(selector, url) { setHrefs(selector, url); }
   var HOST = /^https:\/\/github\.com\/ZamanGame\/[A-Za-z0-9._-]+\/releases\/(download|tag)\//;
@@ -73,7 +67,7 @@
     c.sort(function (a, b) { var x = vkey(a.tag_name), y = vkey(b.tag_name); for (var n = 0; n < Math.max(x.length, y.length); n++) { var d = (y[n] || 0) - (x[n] || 0); if (d) return d; } return 0; });
     return c[0] || null;
   }
-  getJson(ALL).then(function (releases) {
+  function applyReleases(releases) {
     if (!Array.isArray(releases)) return;
     // Windows
     var rel = newest(releases, /^v[0-9]/, /^ZamanGames-Windows-v[^/]*\.zip$/i);
@@ -99,11 +93,13 @@
       }
     }
     // Linux
-    var lr = find(releases, /^linux-/, /\.AppImage$/i);
+    var lr = newest(releases, /^linux-/, /\.AppImage$/i);
     if (lr) {
       var img = pick(lr.assets, /\.AppImage$/i), tar = pick(lr.assets, /\.tar\.gz$/i);
       if (HOST.test(img.browser_download_url || '')) {
         setHrefs('a.js-linux-dl', img.browser_download_url);
+        setSize('.js-linux-size', img.size);
+        if(tar) setSize('.js-linux-tar-size', tar.size);
         if (tar && HOST.test(tar.browser_download_url || '')) setHrefs('a.js-linux-tar', tar.browser_download_url);
         setHrefs('a.js-linux-page', lr.html_url);
         setText('.js-linux-ver', String(lr.tag_name).replace(/^linux-/, ''));
@@ -120,6 +116,17 @@
         setSize('.js-conv-size', z.size);
       }
     }
-  }).catch(function () { /* الروابط الثابتة في الصفحة تفضل شغالة */ });
+  }
+  var busy=false;
+  function refresh(){
+    if(busy) return; busy=true;
+    getJson(ALL + '&fresh=' + Date.now()).catch(function(){
+      return fetch('assets/releases.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('snapshot unavailable');return r.json();});
+    }).then(function(releases){applyReleases(releases);}).catch(function(){ /* Keep last verified links. */ }).finally(function(){busy=false;});
+  }
+  refresh();
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
+  setInterval(function(){if(!document.hidden)refresh();},60000);
 
 })();
