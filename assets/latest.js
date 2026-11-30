@@ -52,7 +52,6 @@
   var HOST = /^https:\/\/github\.com\/ZamanGame\/[A-Za-z0-9._-]+\/releases\/(download|tag)\//;
   // Everything now lives in ONE repo (zamangames-releases), told apart by tag prefix:
   //   v1.0.x = Windows, android-* = Android, linux-* = Linux, converter-* = converter.
-  // The old repos (zaman-cores, zamangames-converter-releases) stay untouched for apps already installed.
   var ALL = 'https://api.github.com/repos/ZamanGame/zamangames-releases/releases?per_page=100';
   function find(releases, tagRe, assetRe) {
     for (var i = 0; i < releases.length; i++) {
