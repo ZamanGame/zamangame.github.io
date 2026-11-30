@@ -81,6 +81,7 @@
       var version = String(rel.tag_name).replace(/^v/, '');
       var app = pick(rel.assets, /^ZamanGames-Windows-v[^/]*\.zip$/i);
       setText('.js-ver-hero', 'آخر إصدار: ' + version);
+      setText('.js-win-ver', version);
       setText('.js-ver', 'الإصدار ' + version);
       if (app && HOST.test(app.browser_download_url || '')) {
         setHrefs('a.js-dl', app.browser_download_url);
