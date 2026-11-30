@@ -21,7 +21,7 @@
   }
 
   function setSize(selector, bytes) {
-    var label = sizeLabel(bytes);
+    var label = selector === '.js-android-size' && bytes > 0 ? String(Math.round(bytes / 100000) / 10) + ' ميجا' : sizeLabel(bytes);
     document.querySelectorAll(selector).forEach(function (el) {
       var wrap = el.closest('.dl-size') || el;
       if (label) {
