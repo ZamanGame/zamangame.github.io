@@ -43,12 +43,27 @@ class Tests(unittest.TestCase):
   self.assertEqual(v.class_texts(html,'js-win-ver'),['1.0.65','1.0.65'])
   self.assertEqual(v.class_texts(html,'js-android-ver'),['0.47.42-alpha'])
  def test_verify_flags_stale_or_missing_markers(self):
-  good={'downloads.html':{'windows':['1.0.65'],'android':['0.47.42-alpha']},'index.html':{'windows':['1.0.65','1.0.65'],'android':['0.47.42-alpha']}}
+  def link(ver):return 'https://github.com/ZamanGame/zamangames-releases/releases/download/v'+ver+'/ZamanGames-Windows-v'+ver+'.zip'
+  good={'downloads.html':{'windows':['1.0.65'],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]},
+        'index.html':{'windows':['1.0.65','1.0.65'],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]}}
   self.assertEqual(v.mismatches(good,{'windows':'1.0.65','android':'0.47.42-alpha'}),[])
-  stale={'downloads.html':{'windows':['1.0.64'],'android':['0.47.42-alpha']},'index.html':{'windows':['1.0.65','1.0.65'],'android':['0.47.42-alpha']}}
+  stale={'downloads.html':{'windows':['1.0.64'],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]},
+         'index.html':{'windows':['1.0.65','1.0.65'],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]}}
   self.assertEqual(v.mismatches(stale,{'windows':'1.0.65','android':'0.47.42-alpha'}),['downloads.html windows shows 1.0.64, deployed 1.0.65'])
-  empty={'downloads.html':{'windows':[],'android':['0.47.42-alpha']},'index.html':{'windows':['1.0.65'],'android':['0.47.42-alpha']}}
+  empty={'downloads.html':{'windows':[],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]},
+         'index.html':{'windows':['1.0.65'],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]}}
   self.assertEqual(v.mismatches(empty,{'windows':'1.0.65','android':'0.47.42-alpha'}),['downloads.html has no windows version marker'])
+  # The page can show the right number and still hand out the old build: the button's own href
+  # is the thing the user downloads, so a stale link must fail even when the text is correct.
+  staledl={'downloads.html':{'windows':['1.0.65'],'android':['0.47.42-alpha'],'win_link':[link('1.0.64')]},
+           'index.html':{'windows':['1.0.65'],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]}}
+  bad=v.mismatches(staledl,{'windows':'1.0.65','android':'0.47.42-alpha'})
+  self.assertEqual(len(bad),1)
+  self.assertIn('downloads.html Windows button downloads',bad[0])
+  self.assertIn('v1.0.64/ZamanGames-Windows-v1.0.64.zip',bad[0])
+  nolink={'downloads.html':{'windows':['1.0.65'],'android':['0.47.42-alpha'],'win_link':[]},
+          'index.html':{'windows':['1.0.65'],'android':['0.47.42-alpha'],'win_link':[link('1.0.65')]}}
+  self.assertEqual(v.mismatches(nolink,{'windows':'1.0.65','android':'0.47.42-alpha'}),['downloads.html has no Windows download link'])
  def test_artifact_lookup_needs_the_right_name_and_id(self):
   arts=[{'id':11,'name':'other','size_in_bytes':10,'expired':False},{'id':22,'name':'github-pages','size_in_bytes':15273743,'expired':False}]
   self.assertEqual(w.find_artifact(arts,'github-pages')['id'],22)
