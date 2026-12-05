@@ -30,6 +30,9 @@ jobs:
       - name: Generate latest release fallback
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_TAG: ${{ github.event.client_payload.tag || github.event.client_payload.release_tag || github.event.client_payload.tag_name || github.event.client_payload.version || '' }}
+          EXPECTED_FILE: ${{ runner.temp }}/expected-deploy.json
         run: python scripts/release-snapshot.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -37,3 +40,7 @@ jobs:
           path: .
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Verify the live pages serve the deployed version
+        env:
+          EXPECTED_FILE: ${{ runner.temp }}/expected-deploy.json
+        run: python scripts/verify-deploy.py --expected-file "$EXPECTED_FILE" --base-url "${{ steps.deployment.outputs.page_url }}" --attempts 12 --delay 15

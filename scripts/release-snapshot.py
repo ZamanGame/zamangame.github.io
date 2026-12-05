@@ -1,5 +1,11 @@
-"""Build a platform-only snapshot and matching static HTML in one deployment."""
-import datetime,json,os,re,urllib.request
+"""Build a platform-only snapshot and matching static HTML in one deployment.
+
+The version deployed is never guessed from "the latest release" at run time when a
+release triggered the run: it is the tag that triggered it (dispatch payload, or the
+newest published release event of the releases repo), waited for until GitHub shows
+it as published, and pinned for its platform. Anything else fails loudly.
+"""
+import argparse,datetime,json,os,re,sys,time,urllib.request
 from pathlib import Path
 REPO='ZamanGame/zamangames-releases'
 RULES={
@@ -7,15 +13,94 @@ RULES={
  'android':(r'^android-\d+\.\d+\.\d+(?:-alpha|-beta)?$',r'^zamangames-[\d.]+(?:-alpha|-beta)?\.apk$'),
  'linux':(r'^linux-\d',r'\.AppImage$'),
  'converter':(r'^converter-\d',r'^ZamanGamesConverter-portable-[\d.]+\.zip$')}
-def select(releases):
+STRIP=re.compile(r'^(?:v|android-|linux-|converter-)')
+BLOCK=re.compile(r'test|nightly|debug|rc',re.I)
+
+def version_of(tag):
+ return STRIP.sub('',tag)
+
+def platform_for_tag(tag):
+ for kind,(tag_re,asset) in RULES.items():
+  if re.search(tag_re,tag):return kind
+ raise ValueError('Tag does not match any platform: '+tag)
+
+def publishable(r):
+ return not r.get('draft') and not BLOCK.search(r['tag_name'])
+
+def valid(kind,releases):
+ tag_re,asset=RULES[kind]
+ return [r for r in releases if publishable(r) and re.search(tag_re,r['tag_name']) and any(re.search(asset,a['name']) for a in r.get('assets',[]))]
+
+def select(releases,pinned_tag=None):
+ """Pick one release per platform. pinned_tag forces that exact release for its platform."""
+ pinned_platform=platform_for_tag(pinned_tag) if pinned_tag else None
  result=[]
- for kind,(tag,asset) in RULES.items():
-  valid=[r for r in releases if not r.get('draft') and not re.search(r'test|nightly|debug|rc',r['tag_name'],re.I) and re.search(tag,r['tag_name']) and any(re.search(asset,a['name']) for a in r.get('assets',[]))]
-  if not valid:raise ValueError('Missing platform: '+kind)
-  r=max(valid,key=lambda r:tuple(map(int,re.findall(r'\d+',r['tag_name']))))
+ for kind in RULES:
+  if kind==pinned_platform:
+   candidates=[r for r in valid(kind,releases) if r['tag_name']==pinned_tag]
+   if not candidates:raise ValueError('Triggering release is not published yet or has no asset for '+kind+': '+pinned_tag)
+  else:
+   candidates=valid(kind,releases)
+   if not candidates:raise ValueError('Missing platform: '+kind)
+  r=max(candidates,key=lambda r:tuple(map(int,re.findall(r'\d+',r['tag_name']))))
   result.append({k:r[k] for k in ['tag_name','draft','prerelease','html_url','assets']})
  for r in result:r['assets']=[{k:a[k] for k in ['name','size','browser_download_url']} for a in r['assets']]
  return result
+
+def assert_pinned(selected,pinned_tag):
+ """Fail loudly when the build is not the release that triggered the run."""
+ if not pinned_tag:return
+ kind=platform_for_tag(pinned_tag)
+ got=dict(zip(RULES,(r['tag_name'] for r in selected)))[kind]
+ if got!=pinned_tag:raise ValueError('Refusing to deploy '+got+' while '+pinned_tag+' triggered this run')
+
+def versions_by_platform(selected):
+ return dict(zip(RULES,(version_of(r['tag_name']) for r in selected)))
+
+def stale_platforms(built,current):
+ """Platforms where a newer release than the built one already exists."""
+ out=[]
+ for kind in RULES:
+  if kind in built and kind in current:
+   if tuple(map(int,re.findall(r'\d+',current[kind])))>tuple(map(int,re.findall(r'\d+',built[kind]))):out.append(kind)
+ return out
+
+def _get(url,token):
+ req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'})
+ return json.load(urllib.request.urlopen(req,timeout=30))
+
+def fetch_releases(token,repo=REPO):
+ releases=[]
+ for page in range(1,51):
+  batch=_get(f'https://api.github.com/repos/{repo}/releases?per_page=100&page={page}',token)
+  assert isinstance(batch,list)
+  releases.extend(batch)
+  if len(batch)<100:break
+ else:raise ValueError('Pagination limit reached')
+ return releases
+
+def recent_release_event_tag(token,window_minutes=30,repo=REPO):
+ """Newest published release event of the releases repo, the release that triggered a dispatch."""
+ cutoff=datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(minutes=window_minutes)
+ for e in _get(f'https://api.github.com/repos/{repo}/events?per_page=50',token):
+  if e.get('type')!='ReleaseEvent':continue
+  payload=e.get('payload') or {}
+  if payload.get('action')!='published':continue
+  tag=(payload.get('release') or {}).get('tag_name')
+  created=e.get('created_at')
+  if not tag or not created:continue
+  try:ts=datetime.datetime.fromisoformat(created.replace('Z','+00:00'))
+  except ValueError:continue
+  if ts>=cutoff:return tag
+ return None
+
+def wait_for_release(tag,token,attempts=20,delay=15):
+ """Wait for the triggering release to become visible and published in the API."""
+ for i in range(max(1,attempts)):
+  releases=fetch_releases(token)
+  if any(r['tag_name']==tag and publishable(r) for r in releases):return releases
+  if i<attempts-1:time.sleep(delay)
+ raise ValueError('Triggering release never became visible in the API: '+tag)
 
 def replace_text(s,cls,value):
  return re.sub(r'(<(?:span|bdi)[^>]*class="[^"<>]*\b'+re.escape(cls)+r'\b[^"<>]*"[^>]*>)[^<>]*(</(?:span|bdi)>)',lambda m:m[1]+value+m[2],s)
@@ -24,7 +109,7 @@ def replace_link(s,cls,url):
  return re.sub(r'<a\b[^>]*class="[^"<>]*\b'+re.escape(cls)+r'\b[^"<>]*"[^>]*>',change,s)
 def update_html(s,releases):
  for kind,r in zip(RULES,releases):
-  a=next(a for a in r['assets'] if re.search(RULES[kind][1],a['name']));v=re.sub(r'^(?:v|android-|linux-|converter-)','',r['tag_name'])
+  a=next(a for a in r['assets'] if re.search(RULES[kind][1],a['name']));v=version_of(r['tag_name'])
   ver,size,link={'windows':('js-win-ver','js-size','js-dl'),'android':('js-android-ver','js-android-size','js-android-dl'),'linux':('js-linux-ver','js-linux-size','js-linux-dl'),'converter':('js-conv-ver','js-conv-size','js-conv-dl')}[kind]
   mb=(str(round(a['size']/1000000,1)).rstrip('0').rstrip('.') if kind=='android' else str(int(a['size']/1000000+0.5)))+' ميجا'
   s=replace_text(s,ver,v);s=replace_text(s,size,mb);s=replace_link(s,link,a['browser_download_url'])
@@ -36,16 +121,34 @@ def update_html(s,releases):
  return s
 
 def main():
- releases=[]
- for page in range(1,51):
-  req=urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases?per_page=100&page={page}',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
-  batch=json.load(urllib.request.urlopen(req,timeout=30));assert isinstance(batch,list)
-  releases.extend(batch)
-  if len(batch)<100:break
- else:raise ValueError('Pagination limit reached')
- selected=select(releases)
+ ap=argparse.ArgumentParser()
+ ap.add_argument('--event',default=os.environ.get('EVENT_NAME',''))
+ ap.add_argument('--trigger-tag',default=os.environ.get('TRIGGER_TAG',''))
+ ap.add_argument('--expected-file',default=os.environ.get('EXPECTED_FILE',''))
+ ap.add_argument('--poll-attempts',type=int,default=20)
+ ap.add_argument('--poll-delay',type=int,default=15)
+ a=ap.parse_args()
+ token=os.environ['GH_TOKEN']
+ pinned=None
+ if a.event=='repository_dispatch':
+  pinned=(a.trigger_tag or '').strip() or None
+  if not pinned:
+   pinned=recent_release_event_tag(token)
+   if not pinned:raise SystemExit('Cannot tell which release triggered this run: no tag in the dispatch payload and no published release event in the last 30 minutes. Refusing to deploy.')
+  releases=wait_for_release(pinned,token,a.poll_attempts,a.poll_delay)
+ else:
+  releases=fetch_releases(token)
+ selected=select(releases,pinned_tag=pinned)
+ assert_pinned(selected,pinned)
  now=datetime.datetime.now(datetime.timezone.utc).isoformat()
  Path('assets/releases.json').write_text(json.dumps({'generated_at':now,'releases':selected},ensure_ascii=False))
  for filename in ['index.html','downloads.html']:
   p=Path(filename);p.write_text(update_html(p.read_text(),selected))
+ built=versions_by_platform(selected)
+ if not pinned:
+  stale=stale_platforms(built,versions_by_platform(select(fetch_releases(token))))
+  if stale:raise SystemExit('Refusing to deploy a stale build: a newer release was published while this one was building ('+', '.join(stale)+'). The release-driven run deploys it.')
+ expected={'pinned_tag':pinned,'versions':built}
+ if a.expected_file:Path(a.expected_file).write_text(json.dumps(expected,ensure_ascii=False))
+ print('Deploying '+', '.join(k+' '+v for k,v in built.items())+(' | pinned to '+pinned if pinned else ' | newest release'))
 if __name__=='__main__':main()

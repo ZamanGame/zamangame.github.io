@@ -1,6 +1,8 @@
 import importlib.util,unittest
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('snapshot',Path(__file__).parents[1]/'scripts/release-snapshot.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+def load(name):
+ spec=importlib.util.spec_from_file_location(name,Path(__file__).parents[1]/'scripts'/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+m=load('release-snapshot');v=load('verify-deploy')
 def release(tag,name,size=1500000):return dict(tag_name=tag,draft=False,prerelease=True,html_url='https://github.com/ZamanGame/zamangames-releases/releases/tag/'+tag,assets=[dict(name=name,size=size,browser_download_url='https://github.com/ZamanGame/zamangames-releases/releases/download/'+tag+'/'+name)])
 class Tests(unittest.TestCase):
  def setUp(self):self.rows=[release('v1.0.9','ZamanGames-Windows-v1.0.9.zip'),release('v1.0.34','ZamanGames-Windows-v1.0.34.zip'),release('android-0.47.4-alpha','zamangames-0.47.4-alpha.apk'),release('android-test-9.0.0','zamangames-9.0.0.apk'),release('linux-1.0.22-linux.1','a.AppImage'),release('converter-0.1.0','ZamanGamesConverter-portable-0.1.0.zip')]
@@ -11,3 +13,40 @@ class Tests(unittest.TestCase):
   s=m.update_html(s,m.select(self.rows));self.assertIn('>1.0.34<',s);self.assertIn('>2 ميجا<',s);self.assertNotIn('old',s)
  def test_missing_platform_fails_closed(self):
   with self.assertRaises(ValueError):m.select([])
+ def test_pinned_windows_tag_wins_over_newer_release(self):
+  rows=self.rows+[release('v1.0.40','ZamanGames-Windows-v1.0.40.zip')]
+  r=m.select(rows,pinned_tag='v1.0.34');self.assertEqual(r[0]['tag_name'],'v1.0.34');self.assertEqual(r[1]['tag_name'],'android-0.47.4-alpha')
+ def test_pinned_android_tag_wins_over_newer_release(self):
+  rows=self.rows+[release('android-0.47.9-alpha','zamangames-0.47.9-alpha.apk')]
+  r=m.select(rows,pinned_tag='android-0.47.4-alpha');self.assertEqual(r[1]['tag_name'],'android-0.47.4-alpha');self.assertEqual(r[0]['tag_name'],'v1.0.34')
+ def test_pinned_tag_must_be_published(self):
+  with self.assertRaises(ValueError):m.select(self.rows,pinned_tag='v1.0.99')
+  draft=release('v1.0.41','ZamanGames-Windows-v1.0.41.zip');draft['draft']=True
+  with self.assertRaises(ValueError):m.select(self.rows+[draft],pinned_tag='v1.0.41')
+ def test_unpinned_selection_is_unaffected(self):
+  self.assertEqual(m.select(self.rows,pinned_tag=None)[0]['tag_name'],'v1.0.34')
+ def test_assert_pinned_rejects_a_different_version(self):
+  with self.assertRaises(ValueError):m.assert_pinned(m.select(self.rows),'v1.0.9')
+  m.assert_pinned(m.select(self.rows),'v1.0.34')
+  m.assert_pinned(m.select(self.rows),None)
+ def test_stale_platforms(self):
+  self.assertEqual(m.stale_platforms({'windows':'1.0.34'},{'windows':'1.0.40'}),['windows'])
+  self.assertEqual(m.stale_platforms({'windows':'1.0.40'},{'windows':'1.0.40'}),[])
+  self.assertEqual(m.stale_platforms({'windows':'1.0.40'},{'windows':'1.0.34'}),[])
+ def test_platform_and_version_parsing(self):
+  self.assertEqual(m.platform_for_tag('android-0.47.42-alpha'),'android')
+  self.assertEqual(m.platform_for_tag('v1.0.65'),'windows')
+  self.assertEqual(m.version_of('v1.0.65'),'1.0.65')
+  self.assertEqual(m.version_of('android-0.47.42-alpha'),'0.47.42-alpha')
+ def test_verify_reads_the_served_version(self):
+  html='<bdi class="js-win-ver">1.0.65</bdi><bdi class="js-win-ver">1.0.65</bdi><span class="js-android-ver">0.47.42-alpha</span>'
+  self.assertEqual(v.class_texts(html,'js-win-ver'),['1.0.65','1.0.65'])
+  self.assertEqual(v.class_texts(html,'js-android-ver'),['0.47.42-alpha'])
+ def test_verify_flags_stale_or_missing_markers(self):
+  good={'downloads.html':{'windows':['1.0.65'],'android':['0.47.42-alpha']},'index.html':{'windows':['1.0.65','1.0.65'],'android':['0.47.42-alpha']}}
+  self.assertEqual(v.mismatches(good,{'windows':'1.0.65','android':'0.47.42-alpha'}),[])
+  stale={'downloads.html':{'windows':['1.0.64'],'android':['0.47.42-alpha']},'index.html':{'windows':['1.0.65','1.0.65'],'android':['0.47.42-alpha']}}
+  self.assertEqual(v.mismatches(stale,{'windows':'1.0.65','android':'0.47.42-alpha'}),['downloads.html windows shows 1.0.64, deployed 1.0.65'])
+  empty={'downloads.html':{'windows':[],'android':['0.47.42-alpha']},'index.html':{'windows':['1.0.65'],'android':['0.47.42-alpha']}}
+  self.assertEqual(v.mismatches(empty,{'windows':'1.0.65','android':'0.47.42-alpha'}),['downloads.html has no windows version marker'])
+if __name__=='__main__':unittest.main()
