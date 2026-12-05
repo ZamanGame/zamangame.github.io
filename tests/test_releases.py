@@ -2,7 +2,7 @@ import importlib.util,unittest
 from pathlib import Path
 def load(name):
  spec=importlib.util.spec_from_file_location(name,Path(__file__).parents[1]/'scripts'/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-m=load('release-snapshot');v=load('verify-deploy')
+m=load('release-snapshot');v=load('verify-deploy');w=load('wait-for-artifact')
 def release(tag,name,size=1500000):return dict(tag_name=tag,draft=False,prerelease=True,html_url='https://github.com/ZamanGame/zamangames-releases/releases/tag/'+tag,assets=[dict(name=name,size=size,browser_download_url='https://github.com/ZamanGame/zamangames-releases/releases/download/'+tag+'/'+name)])
 class Tests(unittest.TestCase):
  def setUp(self):self.rows=[release('v1.0.9','ZamanGames-Windows-v1.0.9.zip'),release('v1.0.34','ZamanGames-Windows-v1.0.34.zip'),release('android-0.47.4-alpha','zamangames-0.47.4-alpha.apk'),release('android-test-9.0.0','zamangames-9.0.0.apk'),release('linux-1.0.22-linux.1','a.AppImage'),release('converter-0.1.0','ZamanGamesConverter-portable-0.1.0.zip')]
@@ -49,4 +49,24 @@ class Tests(unittest.TestCase):
   self.assertEqual(v.mismatches(stale,{'windows':'1.0.65','android':'0.47.42-alpha'}),['downloads.html windows shows 1.0.64, deployed 1.0.65'])
   empty={'downloads.html':{'windows':[],'android':['0.47.42-alpha']},'index.html':{'windows':['1.0.65'],'android':['0.47.42-alpha']}}
   self.assertEqual(v.mismatches(empty,{'windows':'1.0.65','android':'0.47.42-alpha'}),['downloads.html has no windows version marker'])
+ def test_artifact_lookup_needs_the_right_name_and_id(self):
+  arts=[{'id':11,'name':'other','size_in_bytes':10,'expired':False},{'id':22,'name':'github-pages','size_in_bytes':15273743,'expired':False}]
+  self.assertEqual(w.find_artifact(arts,'github-pages')['id'],22)
+  self.assertIsNone(w.find_artifact(arts,'github-pages','11'))
+  self.assertEqual(w.find_artifact(arts,'github-pages','22')['id'],22)
+  self.assertIsNone(w.find_artifact([{'id':22,'name':'github-pages','size_in_bytes':0,'expired':False}],'github-pages'))
+  self.assertIsNone(w.find_artifact([{'id':22,'name':'github-pages','size_in_bytes':5,'expired':True}],'github-pages'))
+  self.assertIsNone(w.find_artifact([],'github-pages'))
+ def test_build_must_carry_the_version_it_publishes(self):
+  import tempfile,os
+  html='<bdi class="js-win-ver">1.0.72</bdi><span class="js-android-ver">0.47.42-alpha</span>'
+  d=tempfile.mkdtemp()
+  for name in ('index.html','downloads.html'):open(os.path.join(d,name),'w').write(html)
+  cwd=os.getcwd();os.chdir(d)
+  try:
+   m.assert_built({'windows':'1.0.72','android':'0.47.42-alpha'})
+   with self.assertRaises(SystemExit):m.assert_built({'windows':'1.0.71','android':'0.47.42-alpha'})
+   open('index.html','w').write('<bdi class="js-win-ver">1.0.71</bdi><span class="js-android-ver">0.47.42-alpha</span>')
+   with self.assertRaises(SystemExit):m.assert_built({'windows':'1.0.72','android':'0.47.42-alpha'})
+  finally:os.chdir(cwd)
 if __name__=='__main__':unittest.main()

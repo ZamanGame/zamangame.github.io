@@ -57,6 +57,17 @@ def assert_pinned(selected,pinned_tag):
 def versions_by_platform(selected):
  return dict(zip(RULES,(version_of(r['tag_name']) for r in selected)))
 
+def assert_built(versions,pages=('index.html','downloads.html')):
+ """Fail before the deploy step when the generated pages do not carry the version we mean to publish."""
+ missing=[]
+ for page in pages:
+  text=Path(page).read_text()
+  for kind,marker in (('windows','js-win-ver'),('android','js-android-ver')):
+   if kind not in versions:continue
+   found=[t.strip() for t in re.findall(r'<[^>]*class="[^"<>]*\b'+marker+r'\b[^"<>]*"[^>]*>([^<>]*)<',text)]
+   if not found or any(t!=versions[kind] for t in found):missing.append(page+' '+kind)
+ if missing:raise SystemExit('Refusing to deploy: the generated pages do not carry the version being published ('+', '.join(missing)+').')
+
 def stale_platforms(built,current):
  """Platforms where a newer release than the built one already exists."""
  out=[]
@@ -145,6 +156,7 @@ def main():
  for filename in ['index.html','downloads.html']:
   p=Path(filename);p.write_text(update_html(p.read_text(),selected))
  built=versions_by_platform(selected)
+ assert_built(built)
  if not pinned:
   stale=stale_platforms(built,versions_by_platform(select(fetch_releases(token))))
   if stale:raise SystemExit('Refusing to deploy a stale build: a newer release was published while this one was building ('+', '.join(stale)+'). The release-driven run deploys it.')

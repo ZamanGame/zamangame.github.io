@@ -31,7 +31,7 @@ def main():
  ap=argparse.ArgumentParser()
  ap.add_argument('--expected-file',required=True)
  ap.add_argument('--base-url',default='https://zamangame.github.io')
- ap.add_argument('--attempts',type=int,default=12)
+ ap.add_argument('--attempts',type=int,default=40)
  ap.add_argument('--delay',type=int,default=15)
  a=ap.parse_args()
  expected=json.loads(open(a.expected_file,encoding='utf-8').read())
@@ -47,7 +47,7 @@ def main():
    if not bad:
     print('OK: live pages serve '+', '.join(k+' '+v for k,v in versions.items())+(' | triggered by '+pinned if pinned else ''))
     return 0
-   print('not yet: '+'; '.join(bad))
+   print('not yet: '+'; '.join(bad)+' (Pages can take a few minutes to publish; still waiting)')
   if i<a.attempts-1:time.sleep(a.delay)
  print('FAILED: live pages do not serve the deployed version. Deployed '+json.dumps(versions,ensure_ascii=False)+(' | triggered by '+pinned if pinned else '')+'. Last seen: '+json.dumps(last,ensure_ascii=False))
  return 1
