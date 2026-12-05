@@ -2,6 +2,10 @@
 
 Fails loudly when the site does not serve the version this run deployed, so a stale
 or superseded deployment is caught by the workflow instead of by a person reloading.
+
+It checks the version text AND the Windows button's own href: the button links straight
+at the versioned asset, so a page can show the right number and still hand out the old
+build. Both pages must point at the exact release asset this run deployed.
 """
 import argparse,json,re,sys,time,urllib.request
 PAGES=('downloads.html','index.html')
@@ -11,12 +15,19 @@ def fetch(url,timeout=30):
 def class_texts(html,cls):
  pattern=r'<[^>]*class="[^"<>]*\b'+re.escape(cls)+r'\b[^"<>]*"[^>]*>([^<>]*)<'
  return [t.strip() for t in re.findall(pattern,html)]
+def download_links(html):
+ pattern=r'href="(https://github\.com/[^"]*?/releases/download/[^"]*ZamanGames-Windows[^"]*\.zip)"'
+ return sorted(set(re.findall(pattern,html)))
+def expected_windows_url(version):
+ return ('https://github.com/ZamanGame/zamangames-releases/releases/download/v'+version
+         +'/ZamanGames-Windows-v'+version+'.zip')
 def served(base,stamp):
  out={}
  for page in PAGES:
   path='/'+page if page!='index.html' else '/'
   html=fetch(base+path+('?verify='+stamp if '?' not in path else '&verify='+stamp))
-  out[page]={'windows':class_texts(html,'js-win-ver'),'android':class_texts(html,'js-android-ver')}
+  out[page]={'windows':class_texts(html,'js-win-ver'),'android':class_texts(html,'js-android-ver'),
+              'win_link':download_links(html)}
  return out
 def mismatches(found,versions):
  bad=[]
@@ -26,6 +37,10 @@ def mismatches(found,versions):
    seen=marks.get(platform) or []
    if not seen:bad.append(page+' has no '+platform+' version marker')
    elif any(v!=versions[platform] for v in seen):bad.append(page+' '+platform+' shows '+', '.join(seen)+', deployed '+versions[platform])
+  if 'windows' in versions:
+   want=expected_windows_url(versions['windows']);links=marks.get('win_link') or []
+   if not links:bad.append(page+' has no Windows download link')
+   elif any(l!=want for l in links):bad.append(page+' Windows button downloads '+', '.join(links)+', expected '+want)
  return bad
 def main():
  ap=argparse.ArgumentParser()
