@@ -1,0 +1,40 @@
+name: Site checks
+# The site publishes straight from the main branch: GitHub Pages serves the committed
+# files, so a release is live as soon as the version, size, fingerprint and links are
+# committed. No runner is in the publish path any more - this workflow only checks.
+# (2026-12-07: a 42-minute Actions queue held a published release off the page.)
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [release-published]
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: site-checks
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test release selection, artifact wait and HTML generation
+        run: python -m unittest discover -s tests
+      - name: Live pages serve the versions committed on main
+        continue-on-error: true
+        run: |
+          python - <<'PY' > /tmp/expected.json
+          import json,re
+          from pathlib import Path
+          def texts(cls):
+              html=Path('downloads.html').read_text(encoding='utf-8')
+              return re.findall(r'<[^>]*class="[^"<>]*\b'+cls+r'\b[^"<>]*"[^>]*>([^<>]*)<',html)
+          print(json.dumps({'pinned_tag':None,'versions':{'windows':texts('js-win-ver')[0].strip(),'android':texts('js-android-ver')[0].strip()}}))
+          PY
+          python scripts/verify-deploy.py --expected-file /tmp/expected.json --base-url https://zamangame.github.io --attempts 10 --delay 12
