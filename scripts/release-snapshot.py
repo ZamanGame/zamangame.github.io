@@ -44,7 +44,7 @@ def select(releases,pinned_tag=None):
    if not candidates:raise ValueError('Missing platform: '+kind)
   r=max(candidates,key=lambda r:tuple(map(int,re.findall(r'\d+',r['tag_name']))))
   result.append({k:r[k] for k in ['tag_name','draft','prerelease','html_url','assets']})
- for r in result:r['assets']=[{k:a[k] for k in ['name','size','browser_download_url']} for a in r['assets']]
+ for r in result:r['assets']=[{k:a.get(k) for k in ['name','size','browser_download_url','digest']} for a in r['assets']]
  return result
 
 def assert_pinned(selected,pinned_tag):
@@ -124,11 +124,14 @@ def update_html(s,releases):
   ver,size,link={'windows':('js-win-ver','js-size','js-dl'),'android':('js-android-ver','js-android-size','js-android-dl'),'linux':('js-linux-ver','js-linux-size','js-linux-dl'),'converter':('js-conv-ver','js-conv-size','js-conv-dl')}[kind]
   mb=(str(round(a['size']/1000000,1)).rstrip('0').rstrip('.') if kind=='android' else str(int(a['size']/1000000+0.5)))+' ميجا'
   s=replace_text(s,ver,v);s=replace_text(s,size,mb);s=replace_link(s,link,a['browser_download_url'])
-  if kind=='windows':s=replace_text(s,'js-ver','الإصدار '+v);s=replace_text(s,'js-ver-hero','آخر إصدار: '+v)
+  if kind=='windows':
+   s=replace_text(s,'js-ver','الإصدار '+v);s=replace_text(s,'js-ver-hero','آخر إصدار: '+v)
+   sha=a.get('digest') or ''
+   if sha.startswith('sha256:'):s=replace_text(s,'js-win-sha',sha[7:23]+'…')
   if kind=='linux':
    tar=next((a for a in r['assets'] if a['name'].endswith('.tar.gz')),None)
    if tar:s=replace_text(s,'js-linux-tar-size',str(int(tar['size']/1000000+0.5))+' ميجا');s=replace_link(s,'js-linux-tar',tar['browser_download_url'])
-  s=replace_link(s,{'linux':'js-linux-page','converter':'js-conv-page'}.get(kind,'unused'),r['html_url'])
+  s=replace_link(s,{'windows':'js-win-page','linux':'js-linux-page','converter':'js-conv-page'}.get(kind,'unused'),r['html_url'])
  return s
 
 def main():
