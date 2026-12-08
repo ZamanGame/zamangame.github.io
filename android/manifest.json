@@ -7,7 +7,7 @@
     "version_code": 163,
     "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.18/zamangames-1.0.18.apk",
     "sha256": "f863fe30e49ac20917170f8aff2640ab4640d956555adbed285603e893b77a5c",
-    "notes_ar": "1.0.18: drop unused ACCESS_NETWORK_STATE and RECEIVE_BOOT_COMPLETED, clearer core-download failure line, per-attempt core log",
+    "notes_ar": "لو تنزيل الكور فشل، بقى بيظهر سطر واضح إن التطبيق هيعيد المحاولة والتحميل بيكمّل من اللي اتنزّل بدل ما اللعبة تقفل في وشك + مهلة تنزيل الكور بقت 90 ثانية بدل 45، وده اللي كان بيوقّع تنزيل كور Dolphin على نت بطيء + إعادة المحاولة بتحصل لوحدها 3 مرات بفواصل متزايدة",
     "size_bytes": 33623529
   },
   "cores": []
