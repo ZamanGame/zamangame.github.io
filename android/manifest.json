@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-08T10:07:40Z",
+  "release_tag": "android-1.0.11",
+  "latest_apk": {
+    "version_name": "1.0.11",
+    "version_code": 156,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.11/zamangames-1.0.11.apk",
+    "sha256": "9ea5459733154d99ddedad6b36c7a85c6baf5b20dfcb5e534dc7ba0664f77002",
+    "notes_ar": "فحص التحديث بقى أسرع وأثبت: محاولتين قصيرتين بدل محاولة واحدة طويلة، ولو الشبكة بطيئة بيستخدم آخر بيانات تحديث معروفة بدل ما يسكت. + سطر في اللوج بيوضّح إذا كان التحديث جه من الشبكة ولا من آخر نتيجة محفوظة، والمحاولة اللي نجحت. + مفيش أي تغيير في اللعب ولا في الأداء ولا في عدادات PS2.",
+    "size_bytes": 33619433
+  },
+  "cores": []
+}
