@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-08T11:52:54Z",
-  "release_tag": "android-1.0.15",
+  "generated_at": "2026-12-08T12:00:33Z",
+  "release_tag": "android-1.0.16",
   "latest_apk": {
-    "version_name": "1.0.15",
-    "version_code": 160,
-    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.15/zamangames-1.0.15.apk",
-    "sha256": "413b4f63db5172a68fefe07619b0cbd97aabcb8ce84d9f23ed65c09d4aac156c",
-    "notes_ar": "1.0.14: PS2 GS threading core option (default off), core from zaman-coreopts",
+    "version_name": "1.0.16",
+    "version_code": 161,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.16/zamangames-1.0.16.apk",
+    "sha256": "5c2603a16a7e4e43bfb3c8db7552664771d1d3105842cd97caf1d07237e110df",
+    "notes_ar": "1.0.15: drop unused REQUEST_INSTALL_PACKAGES permission",
     "size_bytes": 33623529
   },
   "cores": []
