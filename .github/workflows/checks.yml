@@ -1,8 +1,10 @@
-name: Site checks
-# The site publishes straight from the main branch: GitHub Pages serves the committed
-# files, so a release is live as soon as the version, size, fingerprint and links are
-# committed. No runner is in the publish path any more - this workflow only checks.
-# (2026-12-07: a 42-minute Actions queue held a published release off the page.)
+name: Site checks and release refresh
+# Publishing itself never needs a runner: GitHub Pages serves the main branch, so a release
+# is live as soon as its version, size, fingerprint and links are committed. (2026-12-07: a
+# 42-minute Actions queue held a published release off the page.)
+# This workflow keeps the branch in step by itself: every ten minutes it reads the newest
+# published release, rewrites the download values and commits them, then asks Pages to
+# rebuild - so the site follows releases with nobody asking. The checks job only verifies.
 on:
   push:
     branches: [main]
@@ -10,13 +12,45 @@ on:
     types: [release-published]
   workflow_dispatch:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '*/10 * * * *'
 permissions:
-  contents: read
+  contents: write
+  pages: write
 concurrency:
-  group: site-checks
-  cancel-in-progress: true
+  group: site-workflows
+  cancel-in-progress: false
 jobs:
+  refresh:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test release selection, artifact wait and HTML generation
+        run: python -m unittest discover -s tests
+      - name: Rewrite the download values from the newest published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_TAG: ${{ github.event.client_payload.tag || '' }}
+        run: python scripts/release-snapshot.py
+      - name: Commit and ask Pages to publish when a newer release appeared
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- index.html downloads.html assets/releases.json; then
+            echo "The page already carries the newest published releases."
+            exit 0
+          fi
+          git config user.name ZamanGame
+          git config user.email zamangames.eg@gmail.com
+          git add index.html downloads.html assets/releases.json
+          git commit -m "release: follow the newest published release"
+          git push || { git pull --rebase -q && git push; }
+          # A push made with GITHUB_TOKEN does not start a Pages build on its own.
+          python scripts/request-pages-build.py
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -32,8 +66,8 @@ jobs:
           python - <<'PY' > /tmp/expected.json
           import json,re
           from pathlib import Path
+          html=Path('downloads.html').read_text(encoding='utf-8')
           def texts(cls):
-              html=Path('downloads.html').read_text(encoding='utf-8')
               return re.findall(r'<[^>]*class="[^"<>]*\b'+cls+r'\b[^"<>]*"[^>]*>([^<>]*)<',html)
           print(json.dumps({'pinned_tag':None,'versions':{'windows':texts('js-win-ver')[0].strip(),'android':texts('js-android-ver')[0].strip()}}))
           PY

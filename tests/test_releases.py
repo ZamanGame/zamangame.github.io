@@ -38,6 +38,18 @@ class Tests(unittest.TestCase):
   self.assertEqual(m.platform_for_tag('v1.0.65'),'windows')
   self.assertEqual(m.version_of('v1.0.65'),'1.0.65')
   self.assertEqual(m.version_of('android-0.47.42-alpha'),'0.47.42-alpha')
+ def test_android_1_0_0_outranks_the_0_47_line(self):
+  # The Android line jumps from 0.47.x to 1.0.0 with versionCode 144: tag android-1.0.0,
+  # file zamangames-1.0.0.apk. Both must match the rules and 1.0.0 must win on the page.
+  rows=self.rows+[release('android-0.47.60-alpha','zamangames-0.47.60.apk'),release('android-1.0.0','zamangames-1.0.0.apk')]
+  r=m.select(rows);self.assertEqual(r[1]['tag_name'],'android-1.0.0');self.assertEqual(m.version_of('android-1.0.0'),'1.0.0')
+  self.assertEqual(m.platform_for_tag('android-1.0.0'),'android')
+  s=m.update_html('<bdi class="js-android-ver">old</bdi><a class="js-android-dl" href="old">x</a>',r)
+  self.assertIn('>1.0.0<',s);self.assertIn('zamangames-1.0.0.apk',s)
+
+ def test_a_pinned_android_1_0_0_is_accepted(self):
+  rows=self.rows+[release('android-1.0.0','zamangames-1.0.0.apk')]
+  self.assertEqual(m.select(rows,pinned_tag='android-1.0.0')[1]['tag_name'],'android-1.0.0')
  def test_verify_reads_the_served_version(self):
   html='<bdi class="js-win-ver">1.0.65</bdi><bdi class="js-win-ver">1.0.65</bdi><span class="js-android-ver">0.47.42-alpha</span>'
   self.assertEqual(v.class_texts(html,'js-win-ver'),['1.0.65','1.0.65'])
