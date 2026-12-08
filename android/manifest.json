@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-08T11:19:05Z",
-  "release_tag": "android-1.0.13",
+  "generated_at": "2026-12-08T11:41:17Z",
+  "release_tag": "android-1.0.14",
   "latest_apk": {
-    "version_name": "1.0.13",
-    "version_code": 158,
-    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.13/zamangames-1.0.13.apk",
-    "sha256": "7f6060d856f9e461e59722ae41b49203ac5136e6a4023192533a7b3878e98266",
-    "notes_ar": "تقرير أداء PS2 بقى أشمل: أدنى 0.1% من الفريمات، عدد الفريمات اللي سقطت (أبطأ من 33 مللي) منفصل عن أول دقيقة تسخين. + التقرير بيقول الاختناق فين: GPU ولا CPU، بنسبة gpu_busy من عدادات الكور نفسها. + زر «سجل الأداء» بقى يبعت التقرير للسيرفر على طول، مش بس يشارك ملف — خمس دقايق لعب كفاية.",
+    "version_name": "1.0.14",
+    "version_code": 159,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.14/zamangames-1.0.14.apk",
+    "sha256": "d77c07c3a934f9a57fff46c35aecd32de530ff51dfececc75109c9a06bd09ff7",
+    "notes_ar": "1.0.13: PS2 session report with 0.1% low, dropped frames and a GPU-vs-CPU verdict",
     "size_bytes": 33623529
   },
   "cores": []
