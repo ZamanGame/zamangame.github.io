@@ -40,8 +40,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- index.html downloads.html assets/releases.json; then
+          # releases.json carries a generated_at stamp that changes every run, so the page
+          # files alone decide whether a release actually changed. Without this guard the
+          # job would commit and rebuild the site every ten minutes.
+          if git diff --quiet -- index.html downloads.html; then
             echo "The page already carries the newest published releases."
+            git checkout -- assets/releases.json
             exit 0
           fi
           git config user.name ZamanGame
