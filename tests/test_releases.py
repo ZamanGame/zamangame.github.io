@@ -5,7 +5,7 @@ def load(name):
 m=load('release-snapshot');v=load('verify-deploy');w=load('wait-for-artifact')
 def release(tag,name,size=1500000):return dict(tag_name=tag,draft=False,prerelease=True,html_url='https://github.com/ZamanGame/zamangames-releases/releases/tag/'+tag,assets=[dict(name=name,size=size,browser_download_url='https://github.com/ZamanGame/zamangames-releases/releases/download/'+tag+'/'+name)])
 class Tests(unittest.TestCase):
- def setUp(self):self.rows=[release('v1.0.9','ZamanGames-Windows-v1.0.9.zip'),release('v1.0.34','ZamanGames-Windows-v1.0.34.zip'),release('android-0.47.4-alpha','zamangames-0.47.4-alpha.apk'),release('android-test-9.0.0','zamangames-9.0.0.apk'),release('linux-1.0.22-linux.1','a.AppImage'),release('converter-0.1.0','ZamanGamesConverter-portable-0.1.0.zip')]
+ def setUp(self):self.rows=[release('v1.0.9','ZamanGames-Windows-v1.0.9.zip'),release('v1.0.34','ZamanGames-Windows-v1.0.34.zip'),release('android-0.47.4-alpha','zamangames-0.47.4-alpha.apk'),release('android-test-9.0.0','zamangames-9.0.0.apk'),release('v1.0.26-linux.1','ZamanGames-Linux-1.0.26-linux.1-x86_64.AppImage'),release('converter-0.1.0','ZamanGamesConverter-portable-0.1.0.zip')]
  def test_latest_numeric_and_no_test(self):
   r=m.select(self.rows);self.assertEqual(r[0]['tag_name'],'v1.0.34');self.assertEqual(r[1]['tag_name'],'android-0.47.4-alpha');self.assertEqual(len(r),4)
  def test_static_version_size_link_together(self):
@@ -38,6 +38,11 @@ class Tests(unittest.TestCase):
   self.assertEqual(m.platform_for_tag('v1.0.65'),'windows')
   self.assertEqual(m.version_of('v1.0.65'),'1.0.65')
   self.assertEqual(m.version_of('android-0.47.42-alpha'),'0.47.42-alpha')
+  # 2026-12-08: the Linux release was retagged to v<version>-linux.<n>; the old linux-<...>
+  # spelling must keep working too, so neither retag can break the ten-minute refresh.
+  self.assertEqual(m.platform_for_tag('v1.0.26-linux.1'),'linux')
+  self.assertEqual(m.version_of('v1.0.26-linux.1'),'1.0.26-linux.1')
+  self.assertEqual(m.platform_for_tag('linux-1.0.22-linux.1'),'linux')
  def test_android_1_0_0_outranks_the_0_47_line(self):
   # The Android line jumps from 0.47.x to 1.0.0 with versionCode 144: tag android-1.0.0,
   # file zamangames-1.0.0.apk. Both must match the rules and 1.0.0 must win on the page.

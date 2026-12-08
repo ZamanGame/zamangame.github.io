@@ -11,7 +11,9 @@ REPO='ZamanGame/zamangames-releases'
 RULES={
  'windows':(r'^v\d+\.\d+\.\d+$',r'^ZamanGames-Windows-v[\d.]+\.zip$'),
  'android':(r'^android-\d+\.\d+\.\d+(?:-alpha|-beta)?$',r'^zamangames-[\d.]+(?:-alpha|-beta)?\.apk$'),
- 'linux':(r'^linux-\d',r'\.AppImage$'),
+ # 2026-12-08: the Linux line was retagged from linux-<ver>-linux.<n> to v<ver>-linux.<n>;
+ # both spellings stay accepted so a retag can never leave a platform unmatched again.
+ 'linux':(r'^(?:v\d+\.\d+\.\d+-linux\.\d+|linux-\d)',r'\.AppImage$'),
  'converter':(r'^converter-\d',r'^ZamanGamesConverter-portable-[\d.]+\.zip$')}
 STRIP=re.compile(r'^(?:v|android-|linux-|converter-)')
 BLOCK=re.compile(r'test|nightly|debug|rc',re.I)
