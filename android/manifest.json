@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-08T11:41:17Z",
-  "release_tag": "android-1.0.14",
+  "generated_at": "2026-12-08T11:52:54Z",
+  "release_tag": "android-1.0.15",
   "latest_apk": {
-    "version_name": "1.0.14",
-    "version_code": 159,
-    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.14/zamangames-1.0.14.apk",
-    "sha256": "d77c07c3a934f9a57fff46c35aecd32de530ff51dfececc75109c9a06bd09ff7",
-    "notes_ar": "1.0.13: PS2 session report with 0.1% low, dropped frames and a GPU-vs-CPU verdict",
+    "version_name": "1.0.15",
+    "version_code": 160,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.15/zamangames-1.0.15.apk",
+    "sha256": "413b4f63db5172a68fefe07619b0cbd97aabcb8ce84d9f23ed65c09d4aac156c",
+    "notes_ar": "1.0.14: PS2 GS threading core option (default off), core from zaman-coreopts",
     "size_bytes": 33623529
   },
   "cores": []
