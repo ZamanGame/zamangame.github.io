@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-08T11:09:18Z",
-  "release_tag": "android-1.0.12",
+  "generated_at": "2026-12-08T11:19:05Z",
+  "release_tag": "android-1.0.13",
   "latest_apk": {
-    "version_name": "1.0.12",
-    "version_code": 157,
-    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.12/zamangames-1.0.12.apk",
-    "sha256": "4f447b2e94cf5fa6f410647c72912f6e8afe8ccd79addb87e220369e9108619b",
-    "notes_ar": "فحص التحديث بقى أسرع بكتير: التطبيق بيقرأ بيانات التحديث من مضيف سريع الأول، ولو ما ردّش بيرجع لرابط جيتهاب في نفس المحاولة. + الإشعار في الخلفية بقى يعيد المحاولة بعد 15 دقيقة لو الشبكة فشلت بدل ما يستنى 6 ساعات، وبحد أقصى 8 محاولات في اليوم، ومعه آخر بيانات تحديث معروفة عشان التحديث ما يضيعش. + مفيش أي تغيير في اللعب ولا في الأداء ولا في عدادات PS2.",
-    "size_bytes": 33619433
+    "version_name": "1.0.13",
+    "version_code": 158,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.13/zamangames-1.0.13.apk",
+    "sha256": "7f6060d856f9e461e59722ae41b49203ac5136e6a4023192533a7b3878e98266",
+    "notes_ar": "تقرير أداء PS2 بقى أشمل: أدنى 0.1% من الفريمات، عدد الفريمات اللي سقطت (أبطأ من 33 مللي) منفصل عن أول دقيقة تسخين. + التقرير بيقول الاختناق فين: GPU ولا CPU، بنسبة gpu_busy من عدادات الكور نفسها. + زر «سجل الأداء» بقى يبعت التقرير للسيرفر على طول، مش بس يشارك ملف — خمس دقايق لعب كفاية.",
+    "size_bytes": 33623529
   },
   "cores": []
 }
