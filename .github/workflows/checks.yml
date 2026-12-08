@@ -12,7 +12,10 @@ on:
     types: [release-published]
   workflow_dispatch:
   schedule:
-    - cron: '*/10 * * * *'
+    # Hourly safety net only (2026-12-08): a release now dispatches this workflow the moment it is
+    # published, so the page updates instantly and the sweep is just a backstop. Ten-minute polling
+    # was the second-biggest Actions consumer on a free plan.
+    - cron: '0 * * * *'
 permissions:
   contents: write
   pages: write
