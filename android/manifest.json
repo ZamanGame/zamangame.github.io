@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-10T10:59:01Z",
-  "release_tag": "android-1.0.19",
+  "generated_at": "2026-12-10T11:18:22Z",
+  "release_tag": "android-1.0.20",
   "latest_apk": {
-    "version_name": "1.0.19",
-    "version_code": 164,
-    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.19/zamangames-1.0.19.apk",
-    "sha256": "8c2c62b5c42baa2e060e52dcd9435a8808e9d12b58477e322053ace342df9388",
-    "notes_ar": "شلنا مسار إشعارات السيرفر (Firebase) خلاص. الإشعارات بقت مسار واحد بس: فحص التحديثات كل حوالي 6 ساعات + فحص كل مرة تفتح التطبيق، ومن غير أي حساب أو مفتاح. + شاشة التحديثات بقت تقول الحقيقة: آخر فحص إمتى، وإمتى ظهر الإشعار، وإن الفحص مش فوري وممكن يتأخر ساعات حسب النظام. + زرار «إعادة الاشتراك» وكل سطور Firebase اتشالت من الشاشة.",
-    "size_bytes": 33200243
+    "version_name": "1.0.20",
+    "version_code": 165,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.20/zamangames-1.0.20.apk",
+    "sha256": "4ba59e65f994ddebabd77cef4d0dd922f101b0f4e03823044999aa913574f31a",
+    "notes_ar": "رجّعنا إشعار التحديث اللي بيوصلك والتطبيق مقفول، زي ما كان. + شاشة التحديثات بقت تقول الحقيقة تاني: إشعار فوري لما تنزل نسخة جديدة، والفحص الدوري كل حوالي 6 ساعات شغال كاحتياط لو الإشعار ماوصلش. + مفيش تغيير في أي حاجة تانية في اللعب أو الكورات.",
+    "size_bytes": 33627625
   },
   "cores": []
 }
