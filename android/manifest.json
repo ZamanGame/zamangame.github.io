@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-08T14:34:20Z",
-  "release_tag": "android-1.0.18",
+  "generated_at": "2026-12-10T10:59:01Z",
+  "release_tag": "android-1.0.19",
   "latest_apk": {
-    "version_name": "1.0.18",
-    "version_code": 163,
-    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.18/zamangames-1.0.18.apk",
-    "sha256": "f863fe30e49ac20917170f8aff2640ab4640d956555adbed285603e893b77a5c",
-    "notes_ar": "لو تنزيل الكور فشل، بقى بيظهر سطر واضح إن التطبيق هيعيد المحاولة والتحميل بيكمّل من اللي اتنزّل بدل ما اللعبة تقفل في وشك + مهلة تنزيل الكور بقت 90 ثانية بدل 45، وده اللي كان بيوقّع تنزيل كور Dolphin على نت بطيء + إعادة المحاولة بتحصل لوحدها 3 مرات بفواصل متزايدة",
-    "size_bytes": 33623529
+    "version_name": "1.0.19",
+    "version_code": 164,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.19/zamangames-1.0.19.apk",
+    "sha256": "8c2c62b5c42baa2e060e52dcd9435a8808e9d12b58477e322053ace342df9388",
+    "notes_ar": "شلنا مسار إشعارات السيرفر (Firebase) خلاص. الإشعارات بقت مسار واحد بس: فحص التحديثات كل حوالي 6 ساعات + فحص كل مرة تفتح التطبيق، ومن غير أي حساب أو مفتاح. + شاشة التحديثات بقت تقول الحقيقة: آخر فحص إمتى، وإمتى ظهر الإشعار، وإن الفحص مش فوري وممكن يتأخر ساعات حسب النظام. + زرار «إعادة الاشتراك» وكل سطور Firebase اتشالت من الشاشة.",
+    "size_bytes": 33200243
   },
   "cores": []
 }
