@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-10T12:57:30Z",
-  "release_tag": "android-1.0.21",
+  "generated_at": "2026-12-10T14:45:18Z",
+  "release_tag": "android-1.0.22",
   "latest_apk": {
-    "version_name": "1.0.21",
-    "version_code": 166,
-    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.21/zamangames-1.0.21.apk",
-    "sha256": "ad4609976d4e12a7e9d714d2d54ddec76f0a561682494583c11fa5ad2a69cabd",
-    "notes_ar": "التطبيق بيفتح أسرع: الشاشة بتبان على طول والـ WebView بيتبني بعدها + تنزيل محركات الألعاب بيعيد المحاولة بهدوء لما الشبكة تقطع، ومابيتسجلش كفشل غير لو كل المحاولات خلصت",
+    "version_name": "1.0.22",
+    "version_code": 167,
+    "url": "https://github.com/ZamanGame/zamangames-releases/releases/download/android-1.0.22/zamangames-1.0.22.apk",
+    "sha256": "b6b3780d0e9c154a304491bd651643971d0c5446976d49d60ff74b7395914537",
+    "notes_ar": "إصلاح قياس سرعة الفتح: التطبيق بقى يسجل فعلاً الوقت من لحظة التشغيل لحد أول شاشة، بدل ما يسجل صفر",
     "size_bytes": 33627625
   },
   "cores": []
