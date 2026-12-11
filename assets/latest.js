@@ -131,14 +131,23 @@
       return all;
     });
   }
+  // الطابع الزمني بيتكتب بإيدينا: سنة/شهر/يوم، وساعة 12 ساعة، وص/م محسوبة من ساعة القاهرة
+  // نفسها (00:00–11:59 ص، 12:00–23:59 م)، مش من صيغة اللغة اللي المتصفح بيطلعها.
+  function cairoStamp(date){
+    var parts={};
+    new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(date).forEach(function(p){parts[p.type]=p.value;});
+    var h=parseInt(parts.hour,10)%24;
+    var h12=h%12;if(h12===0)h12=12;
+    return parts.year+'/'+parts.month+'/'+parts.day+'، '+h12+':'+parts.minute+':'+parts.second+(h<12?' ص':' م');
+  }
   function refresh(){
     if(busy)return;busy=true;
-    liveReleases(1,[]).then(function(releases){applyReleases(releases);status('آخر تحقق: '+new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo'}));}).catch(function(){
+    liveReleases(1,[]).then(function(releases){applyReleases(releases);status('آخر تحقق: '+cairoStamp(new Date()));}).catch(function(){
       return fetch('assets/releases.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('snapshot unavailable');return r.json();}).then(function(data){
         if(!data.generated_at||!Array.isArray(data.releases))throw new Error('undated snapshot');
         applyReleases(data.releases);
         var date=new Date(data.generated_at);if(!isFinite(date.getTime()))throw new Error('invalid date');
-        var formatted=date.toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo'});
+        var formatted=cairoStamp(date);
         status((Date.now()-date.getTime()>900000?'تعذر التحقق من الأحدث. بيانات محفوظة بتاريخ: ':'بيانات محفوظة بتاريخ: ')+formatted);
       });
     }).catch(function(){status('تعذر التحقق من أحدث الإصدارات. الروابط المعروضة من آخر نشر للموقع.');}).finally(function(){busy=false;});
