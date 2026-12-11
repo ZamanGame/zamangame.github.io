@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><!-- Source for assets/guides/quick-start.pdf. Build: google-chrome --headless --no-pdf-header-footer --print-to-pdf=assets/guides/quick-start.pdf "file://$PWD/scripts/quick-start-pdf.html" -->
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(../assets/fonts/cairo-arabic.woff2) format("woff2");font-weight:400 900;font-display:block}
+@font-face{font-family:Cairo;src:url(../assets/fonts/cairo-latin.woff2) format("woff2");font-weight:400 900;font-display:block;unicode-range:U+0000-00FF}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;padding:0}
+body{width:210mm;height:297mm;background:#0f1a2b;color:#e8eef7;font-family:Cairo,"Segoe UI",Tahoma,sans-serif;padding:11mm 12mm 8mm;direction:rtl}
+.brand{display:flex;align-items:center;gap:6px;justify-content:flex-start;font-size:12px;font-weight:700;color:#cfe0f5}
+h1{font-size:27px;margin:6px 0 2px;font-weight:800;color:#fff}
+.sub{font-size:11.5px;color:#9fb4cf;margin:0 0 7mm}
+.step{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:3.4mm 4mm;margin-bottom:2.6mm}
+.num{flex:0 0 9mm;width:9mm;height:9mm;border-radius:50%;background:#2b8ff5;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.step h2{font-size:13.5px;margin:0 0 1.2mm;font-weight:800;color:#7cc4ff}
+.step p{margin:0;font-size:10.8px;line-height:1.62;color:#dbe6f4}
+.legal{margin-top:5mm;font-size:8.6px;line-height:1.6;color:#8fa4bf;text-align:center}
+.legal a{color:#8fa4bf;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="brand">Z ألعاب زمان</div>
+<h1>دليل البداية السريعة</h1>
+<p class="sub">من التحميل لأول لعبة في ٨ خطوات · ويندوز 10 أو 11 · مفيش تثبيت</p>
+<div id="steps"></div>
+<p class="legal">زمان جيمز برنامج مجاني من سنا للبرمجيات. البرنامج مبيوفّرش ولا بينزّل ألعاب أو ملفات BIOS أو مفاتيح أو فيرموير — المستخدم بيجيب ملفاتها بنفسه.<br>zamangames.eg@gmail.com</p>
+<script>
+var S=[["حمّل وفك الضغط","من صفحة التحميلات نزّل الملف المضغوط، فك ضغطه في أي مكان يعجبك (حتى على فلاشة)، وشغّل ZamanGames.exe. مفيش تثبيت خالص."],
+["افتحه أول مرة","هيقابلك «معالج البداية»: زرار واحد وتحته سطر بيقول هيعمل إيه، وبيمشي على خطوات واضحة. لو مش عايز تكمل دلوقتي، فيه «مش دلوقتي». مشغّل الألعاب (RetroArch) جوه البرنامج أصلًا، فمفيش أي تنزيل لازم يحصل قبل أول لعبة."],
+["قوله ألعابك فين","حدد فولدر ألعابك، أو دوس «اعمل فولدرات الألعاب» يعملها لك مقسّمة بالأجهزة وحط ألعابك جواها. بعدها دوس «حدّث المكتبة» وهو يلمّ الألعاب بالأسماء والأجهزة — ولو ضفت ألعاب جديدة بعدين، نفس الزرار يلمّها."],
+["الأغلفة بتيجي لوحدها","البرنامج بينزّل غلاف كل لعبة من النت تلقائيًا، ولو الغلاف ملفوف (واجهة وظهر) بيقصّه ويعرض الواجهة بس. ولو حابب، تقدر تقفل التنزيل التلقائي من الإعدادات."],
+["المحاكيات التقيلة بتتنزّل لوحدها","أول مرة بس تشغّل لعبة محتاجة محاكي تقيل (زي بلايستيشن 2 أو 3)، البرنامج بينزّل الجزء الناقص لوحده من المصدر الرسمي. بتستنى التنزيل ده مرة واحدة في العمر لكل جهاز."],
+["بلايستيشن 3 محتاج ملف من عندك","ملف التشغيل الرسمي (الفيرموير) حقوقه لسوني، فإنت اللي بتجيبه: دوس «اختار ملف الفيرموير من جهازك» وورّي البرنامج مكان PS3UPDAT.PUP، أو حطّه في فولدر التحميلات والبرنامج هيلقطه ويجهّزه لوحده. مرة واحدة وبعدين كل حاجة شغالة."],
+["دوس «العب»","خلاص. اختار اللعبة ودوس العب. وصّل يد التحكم في أي وقت وهتشتغل على طول، ودوس F11 لو عاوز اللعبة ملء الشاشة."],
+["لو حصلت مشكلة","شريط التصليح بيقول النتيجة في سطر واحد، وبيروح لوحده أو لما تقفله. ولو عايز تفاصيل أكتر، قسم «التقارير» بقى سطر واحد، والتفاصيل جوه «التفاصيل»."]];
+var AR=["١","٢","٣","٤","٥","٦","٧","٨"];
+var h="";
+S.forEach(function(x,i){h+='<div class="step"><div class="num">'+AR[i]+'</div><div><h2>'+x[0]+'</h2><p>'+x[1]+'</p></div></div>';});
+document.getElementById('steps').innerHTML=h;
+</script>
+</body>
+</html>
