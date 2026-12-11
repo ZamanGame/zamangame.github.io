@@ -53,7 +53,7 @@ jobs:
           fi
           git config user.name ZamanGame
           git config user.email zamangames.eg@gmail.com
-          git add index.html downloads.html assets/releases.json
+          git add index.html downloads.html assets/releases.json sitemap.xml
           git commit -m "release: follow the newest published release"
           git push || { git pull --rebase -q && git push; }
           # A push made with GITHUB_TOKEN does not start a Pages build on its own.

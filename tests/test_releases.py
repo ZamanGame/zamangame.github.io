@@ -126,4 +126,15 @@ class Tests(unittest.TestCase):
   self.assertNotIn('body',m.published(m.select(rows))[0])
  def test_latin_words_keep_their_direction(self):
   self.assertEqual(m.bidi('PS3 و FSR'),'<bdi dir="ltr">PS3</bdi> و <bdi dir="ltr">FSR</bdi>')
+ def test_sitemap_lastmod_follows_the_pages(self):
+  import tempfile,os
+  d=tempfile.mkdtemp();old=os.getcwd();os.chdir(d)
+  try:
+   Path('sitemap.xml').write_text('<urlset><url><loc>https://zamangame.github.io/</loc><lastmod>2026-11-28</lastmod></url><url><loc>https://zamangame.github.io/downloads.html</loc><lastmod>2026-11-28</lastmod></url><url><loc>https://zamangame.github.io/faq.html</loc><lastmod>2026-11-28</lastmod></url></urlset>',encoding='utf-8')
+   m.touch_sitemap(day='2026-12-11')
+   s=Path('sitemap.xml').read_text(encoding='utf-8')
+   self.assertEqual(s.count('<lastmod>2026-12-11</lastmod>'),2)
+   self.assertEqual(s.count('<lastmod>2026-11-28</lastmod>'),1)
+   self.assertIn('faq.html</loc><lastmod>2026-11-28',s)
+  finally:os.chdir(old)
 if __name__=='__main__':unittest.main()

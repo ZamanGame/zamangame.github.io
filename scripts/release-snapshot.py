@@ -65,6 +65,21 @@ def assert_pinned(selected,pinned_tag):
 def versions_by_platform(selected):
  return dict(zip(RULES,(version_of(r['tag_name']) for r in selected)))
 
+def touch_sitemap(pages=('/','/downloads.html'),day=None):
+ """Keep the sitemap honest: the pages this run rewrote get today's date in Cairo."""
+ if not day:
+  try:
+   from zoneinfo import ZoneInfo
+   day=datetime.datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
+  except Exception:day=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+ p=Path('sitemap.xml')
+ if not p.exists():return
+ s=p.read_text(encoding='utf-8')
+ for path in pages:
+  loc='https://zamangame.github.io'+path
+  s=re.sub(r'(<loc>'+re.escape(loc)+r'</loc>\s*<lastmod>)[^<]*(</lastmod>)',lambda m:m[1]+day+m[2],s)
+ p.write_text(s,encoding='utf-8')
+
 def published(selected):
  """The snapshot that goes into assets/releases.json: release notes stay out of it."""
  return [{k:v for k,v in r.items() if k!='body'} for r in selected]
@@ -203,6 +218,7 @@ def main():
  Path('assets/releases.json').write_text(json.dumps({'generated_at':now,'releases':published(selected)},ensure_ascii=False))
  for filename in ['index.html','downloads.html']:
   p=Path(filename);p.write_text(update_html(p.read_text(),selected))
+ touch_sitemap()
  built=versions_by_platform(selected)
  assert_built(built)
  if not pinned:
