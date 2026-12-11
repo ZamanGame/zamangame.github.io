@@ -11,11 +11,10 @@ on:
   repository_dispatch:
     types: [release-published]
   workflow_dispatch:
-  schedule:
-    # Hourly safety net only (2026-12-08): a release now dispatches this workflow the moment it is
-    # published, so the page updates instantly and the sweep is just a backstop. Ten-minute polling
-    # was the second-biggest Actions consumer on a free plan.
-    - cron: '0 * * * *'
+# No cron (2026-12-11): the hourly sweep cost a runner slot every hour for a backstop that never
+# fired first. A release dispatches this workflow the moment it is published, and a hand edit to a
+# page is a push, so both real events still run it. If the site ever needs a scheduled check again,
+# run it by hand from the Actions tab.
 permissions:
   contents: write
   pages: write
