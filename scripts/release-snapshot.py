@@ -103,6 +103,10 @@ def notes_from_body(body):
   title=m.group(1).strip()
   if re.match(r'^v?\d+\.\d+',title):continue
   if SKIP_NOTE.search(title):continue
+  # Only the Arabic half belongs on an Arabic card: the English section repeats the same headings.
+  if not re.search(r'[\u0600-\u06FF]',title):continue
+  # Section labels are not features ("الفحص", "Checks").
+  if re.match(r'^(الفحص|فحص|checks?)$',title,re.I):continue
   out.append(bidi(title))
  return out
 
