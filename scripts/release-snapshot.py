@@ -17,6 +17,12 @@ RULES={
  'converter':(r'^converter-\d',r'^ZamanGamesConverter-portable-[\d.]+\.zip$')}
 STRIP=re.compile(r'^(?:v|android-|linux-|converter-)')
 BLOCK=re.compile(r'test|nightly|debug|rc',re.I)
+# The Windows card's "new in" paragraph is never hand-maintained: it is rebuilt from the
+# release notes published with the release, so a new release updates it by itself.
+NOTES=Path('assets/win-notes.json')
+SKIP_NOTE=re.compile(r'متعملش|مش متجرب|not tested|محتاج تجربتك',re.I)
+LATIN=re.compile(r'[A-Za-z][A-Za-z0-9.+#_-]*')
+WIN_NOTES=re.compile(r'<p class="js-win-new".*?</p>',re.S)
 
 def version_of(tag):
  return STRIP.sub('',tag)
@@ -45,7 +51,7 @@ def select(releases,pinned_tag=None):
    candidates=valid(kind,releases)
    if not candidates:raise ValueError('Missing platform: '+kind)
   r=max(candidates,key=lambda r:tuple(map(int,re.findall(r'\d+',r['tag_name']))))
-  result.append({k:r[k] for k in ['tag_name','draft','prerelease','html_url','assets']})
+  result.append({k:r[k] for k in ['tag_name','draft','prerelease','html_url','assets','body']})
  for r in result:r['assets']=[{k:a.get(k) for k in ['name','size','browser_download_url','digest']} for a in r['assets']]
  return result
 
@@ -58,6 +64,42 @@ def assert_pinned(selected,pinned_tag):
 
 def versions_by_platform(selected):
  return dict(zip(RULES,(version_of(r['tag_name']) for r in selected)))
+
+def published(selected):
+ """The snapshot that goes into assets/releases.json: release notes stay out of it."""
+ return [{k:v for k,v in r.items() if k!='body'} for r in selected]
+
+def bidi(s):
+ """Wrap Latin words so an Arabic line keeps its direction."""
+ return LATIN.sub(lambda m:'<bdi dir="ltr">'+m.group(0)+'</bdi>',s)
+
+def notes_override(version,path=NOTES):
+ """Hand-written card lines for one version, when the release notes need shortening."""
+ try:data=json.loads(Path(path).read_text(encoding='utf-8'))
+ except (OSError,ValueError):return []
+ return [str(l).strip() for l in (data.get(version) or []) if str(l).strip()]
+
+def notes_from_body(body):
+ """Card lines taken from the release notes themselves: the section headings, minus anything about what was not tested."""
+ out=[]
+ for line in (body or '').splitlines():
+  m=re.match(r'^#{2,4}\s+(.+?)\s*$',line)
+  if not m:continue
+  title=m.group(1).strip()
+  if re.match(r'^v?\d+\.\d+',title):continue
+  if SKIP_NOTE.search(title):continue
+  out.append(bidi(title))
+ return out
+
+def win_notes(version,body):
+ """The "new in" lines for the Windows card: the hand-written file first, then the release notes."""
+ return notes_override(version) or notes_from_body(body)
+
+def win_notes_html(version,lines):
+ """The whole js-win-new paragraph, hidden when a release carries no notes so no older text survives it."""
+ if not lines:return '<p class="js-win-new" style="display:none"></p>'
+ label='الجديد في <bdi dir="ltr">.'+str(version).split('.')[-1]+'</bdi>:'
+ return '<p class="js-win-new" style="font-size:13.5px">'+label+''.join('<br>'+l for l in lines)+'</p>'
 
 def assert_built(versions,pages=('index.html','downloads.html')):
  """Fail before the deploy step when the generated pages do not carry the version we mean to publish."""
@@ -130,6 +172,7 @@ def update_html(s,releases):
    s=replace_text(s,'js-ver','الإصدار '+v);s=replace_text(s,'js-ver-hero','آخر إصدار: '+v)
    sha=a.get('digest') or ''
    if sha.startswith('sha256:'):s=replace_text(s,'js-win-sha',sha[7:23]+'…')
+   s=WIN_NOTES.sub(lambda m:win_notes_html(v,win_notes(v,r.get('body'))),s,count=1)
   if kind=='linux':
    tar=next((a for a in r['assets'] if a['name'].endswith('.tar.gz')),None)
    if tar:s=replace_text(s,'js-linux-tar-size',str(int(tar['size']/1000000+0.5))+' ميجا');s=replace_link(s,'js-linux-tar',tar['browser_download_url'])
@@ -157,7 +200,7 @@ def main():
  selected=select(releases,pinned_tag=pinned)
  assert_pinned(selected,pinned)
  now=datetime.datetime.now(datetime.timezone.utc).isoformat()
- Path('assets/releases.json').write_text(json.dumps({'generated_at':now,'releases':selected},ensure_ascii=False))
+ Path('assets/releases.json').write_text(json.dumps({'generated_at':now,'releases':published(selected)},ensure_ascii=False))
  for filename in ['index.html','downloads.html']:
   p=Path(filename);p.write_text(update_html(p.read_text(),selected))
  built=versions_by_platform(selected)

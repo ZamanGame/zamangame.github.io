@@ -3,7 +3,7 @@ from pathlib import Path
 def load(name):
  spec=importlib.util.spec_from_file_location(name,Path(__file__).parents[1]/'scripts'/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 m=load('release-snapshot');v=load('verify-deploy');w=load('wait-for-artifact')
-def release(tag,name,size=1500000):return dict(tag_name=tag,draft=False,prerelease=True,html_url='https://github.com/ZamanGame/zamangames-releases/releases/tag/'+tag,assets=[dict(name=name,size=size,browser_download_url='https://github.com/ZamanGame/zamangames-releases/releases/download/'+tag+'/'+name)])
+def release(tag,name,size=1500000,body=None):return dict(tag_name=tag,draft=False,prerelease=True,body=body,html_url='https://github.com/ZamanGame/zamangames-releases/releases/tag/'+tag,assets=[dict(name=name,size=size,browser_download_url='https://github.com/ZamanGame/zamangames-releases/releases/download/'+tag+'/'+name)])
 class Tests(unittest.TestCase):
  def setUp(self):self.rows=[release('v1.0.9','ZamanGames-Windows-v1.0.9.zip'),release('v1.0.34','ZamanGames-Windows-v1.0.34.zip'),release('android-0.47.4-alpha','zamangames-0.47.4-alpha.apk'),release('android-test-9.0.0','zamangames-9.0.0.apk'),release('v1.0.26-linux.1','ZamanGames-Linux-1.0.26-linux.1-x86_64.AppImage'),release('converter-0.1.0','ZamanGamesConverter-portable-0.1.0.zip')]
  def test_latest_numeric_and_no_test(self):
@@ -101,4 +101,29 @@ class Tests(unittest.TestCase):
    open('index.html','w').write('<bdi class="js-win-ver">1.0.71</bdi><span class="js-android-ver">0.47.42-alpha</span>')
    with self.assertRaises(SystemExit):m.assert_built({'windows':'1.0.72','android':'0.47.42-alpha'})
   finally:os.chdir(cwd)
+ def test_card_lines_come_from_the_release_notes(self):
+  body='## 1.0.192\n\n### الشكل بقى واحد في كل الشاشات\n- تفصيل\n\n### أول تشغيل\n- تفصيل\n\n### متعملش — محتاج تجربتك انت\n- حاجة\n'
+  self.assertEqual(m.notes_from_body(body),['الشكل بقى واحد في كل الشاشات','أول تشغيل'])
+  self.assertEqual(m.notes_from_body(''),[])
+  self.assertEqual(m.notes_from_body(None),[])
+ def test_hand_written_card_lines_win_over_the_notes(self):
+  import tempfile,json
+  d=tempfile.mkdtemp();p=Path(d)/'win-notes.json'
+  p.write_text(json.dumps({'1.0.192':['سطر واحد',' ']},ensure_ascii=False),encoding='utf-8')
+  self.assertEqual(m.notes_override('1.0.192',p),['سطر واحد'])
+  self.assertEqual(m.notes_override('1.0.193',p),[])
+  self.assertEqual(m.notes_override('1.0.192',Path(d)/'missing.json'),[])
+ def test_the_card_paragraph_is_rebuilt_and_hidden_without_notes(self):
+  s='<p class="js-win-new" style="font-size:13.5px">الجديد في <bdi dir="ltr">.181</bdi>: قديم</p>'
+  rows=[dict(r) for r in self.rows];rows[1]['body']='### جديد\n- x'
+  out=m.update_html(s,m.select(rows))
+  self.assertIn('.34</bdi>:<br>جديد</p>',out);self.assertNotIn('قديم',out)
+  empty=[dict(r) for r in self.rows];empty[1]['body']=None
+  out2=m.update_html(s,m.select(empty))
+  self.assertIn('<p class="js-win-new" style="display:none"></p>',out2);self.assertNotIn('قديم',out2)
+ def test_published_snapshot_keeps_release_notes_out(self):
+  rows=[dict(r) for r in self.rows];rows[1]['body']='### جديد'
+  self.assertNotIn('body',m.published(m.select(rows))[0])
+ def test_latin_words_keep_their_direction(self):
+  self.assertEqual(m.bidi('PS3 و FSR'),'<bdi dir="ltr">PS3</bdi> و <bdi dir="ltr">FSR</bdi>')
 if __name__=='__main__':unittest.main()
