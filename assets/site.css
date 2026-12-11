@@ -152,6 +152,7 @@ footer{border-top:1px solid var(--line);margin-top:90px;padding:44px 0 34px;colo
 .covers-track img:nth-child(2n){transform:rotate(1.2deg)}
 /* ===== downloads ===== */
 .dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:36px;align-items:start;grid-auto-flow:dense}
+@media(min-width:981px){.dl-win{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}.dl-win>*{grid-column:1}.dl-win>.win-side{grid-column:2}}
 .dl{border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--card2));border-radius:var(--rad);padding:24px}
 .dl h3{font-size:19px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
 .dl p{color:var(--mut);font-size:14.5px}
